@@ -7,7 +7,23 @@ description: Run the QA-proof pipeline that takes an iOS app's module, feature o
 
 **Goal:** do the QA team's job by machine. Find and fix every issue the app's features are known to cause, prove the tests catch bugs, and leave people only a short sign-off of things a machine cannot judge, each with its reason. The machine tests; the model reads only failures; every bug needs a failing test; a ledger holds all state, so any session can pick it up.
 
-## 0. Settings (always first)
+## 0a. Platform check (first)
+
+The build, test and simulator stages need **macOS with Xcode** (`xcodebuild`, `xcrun simctl`). On Windows or Linux:
+- Do intake (0b), spec learning (1), the matrix (S2) and the static review lenses (S6, reading only) there.
+- Tell the user that S0 freeze, S1, S3–S5, S7 and S8 need a Mac: their own, a remote Mac, or a macOS CI runner. Ask which, once, then stop before those stages. Do not try to build on Windows.
+
+## 0b. Intake gate (required before any stage)
+
+No stage runs until the spec intake is complete. Its questions are in `templates/INTAKE.md`.
+1. Copy `templates/INTAKE.md` to `docs/qa-proof/INTAKE.md` in the target repo (or reuse it if it exists) and read what is already answered there, in the settings file, and in the repo (README, CLAUDE.md/AGENTS.md, spec files, PRD/acceptance docs, Figma links).
+2. Ask **every still-missing required item in ONE message**, lettered, each with a recommended default. Items marked `optional` may be skipped.
+3. Record each answer in `INTAKE.md` with who answered and the date. If the user says "use defaults", write each default into `INTAKE.md` marked `(default)`, so the run is auditable.
+4. An item the repo answers is not asked again. A scanner-type app (VisionKit, AVCapture, PDFKit, OCR) also needs section D of `INTAKE.md`.
+
+The intake gate is what makes the run efficient: the matrix (S2), the gap tests (S3) and the human checklist are only as good as these answers.
+
+## 0c. Settings
 
 Look for the project's settings file: `qa-proof.md` at the repo root, then `docs/qa-proof/PROJECT.md`.
 - **Found:** read it. Its rules beat this skill's defaults.

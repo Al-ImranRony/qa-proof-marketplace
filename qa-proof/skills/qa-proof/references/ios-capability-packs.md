@@ -94,6 +94,12 @@ How to use a pack:
 - **Checks:** unit — totals math table-driven (taxes, discounts, rounding modes, currencies), number sequence; snapshot of rendered PDF pages per template and locale; ui — create → preview → share.
 - **Human:** print on a real printer (hardware, optional 3 min).
 
+## scanner-pdf (document scanning, OCR, PDF pages)
+- **Learn:** capture source (VisionKit document camera or AVCapture), edge detection and auto-capture, perspective correction and crop, filters, OCR and its languages, page limits, reorder/delete/rotate, PDF export (page size, compression, text layer, password), file storage and naming, import from Files/Photos, share and print. The intake's section D.
+- **Risks:** memory — a 50–100 page batch of full-resolution images on the lowest device, peak during PDF export; data loss — pages lost when the app is killed mid-scan or mid-export, a half-written PDF replacing a good one; correctness — skewed or mirrored pages after perspective correction, rotation from EXIF, page count in the PDF not matching the scan count, OCR text in the wrong order; privacy — scanned documents or OCR text in logs, analytics, thumbnails cached outside the sandbox, or uploaded when the user expects on-device; state — scan interrupted by a call or the camera being taken by another app, deleting a page while exporting.
+- **Checks:** unit — perspective and crop math on fixture images (corner inputs, rotations), page-count round trip (scan N → PDF has N pages), file naming collisions; golden — rendered pages from the fixtures within tolerance; static — no document content in logging calls; ui — scan → reorder → export → share, delete during export refused or queued; device — peak memory exporting the largest batch the intake allows, a 20-minute soak of scan and export.
+- **Human:** real paper scans on the real phone in normal and poor light, at angles and with a finger over the page (the camera's behaviour is not a fixture); scan quality judged against the product owner's samples (taste); printed output on a real printer if printing is in scope (hardware, 3 min).
+
 ## location (CoreLocation, MapKit)
 - **Risks:** permission levels (when-in-use/always/precise), background updates, battery, privacy of stored traces.
 - **Checks:** unit — logic with simulated locations; sim — GPX routes.

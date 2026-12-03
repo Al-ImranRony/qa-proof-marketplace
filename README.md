@@ -67,7 +67,7 @@ risk paths. Freeze day then shrinks to the exit check and the human sign-off.
 
 On the first run in a project, `ios_discover.sh` finds Xcode, the workspace or project, the package tooling
 (SPM, CocoaPods, XcodeGen, Tuist), schemes, test targets, StoreKit configs, entitlements, background modes and imports.
-It then picks the **capability packs** the app needs out of 21: camera, photo editing, video, audio, purchases,
+It then picks the **capability packs** the app needs out of 22: camera, photo editing, video, audio, purchases,
 ads/tracking, notifications, health, widgets, data sync, location, on-device ML, auth, extensions… Each pack brings
 what to learn, what tends to break, what to check and what stays human.
 

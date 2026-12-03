@@ -3,7 +3,7 @@
 Each stage: what it does, its inputs, how, what it writes, when it is done, its budget. `ADAPTER` = the project's settings file; `LEDGER` = the target's ledger. Budgets are pilot estimates for a medium module (~80 files, ~12k lines); scale with size.
 
 ## S0 Freeze (≈5k)
-- **Do:** record commit hash, branch, base ref, tier, date in LEDGER. Note any uncommitted work in the checkout that is not yours (never stash or reset it).
+- **Do:** confirm the intake gate is passed (SKILL.md 0b: INTAKE.md has every required answer) and the platform is macOS (0a). Record commit hash, branch, base ref, tier, date in LEDGER. Note any uncommitted work in the checkout that is not yours (never stash or reset it).
 - **Done:** LEDGER has a stage table with S0 = done.
 
 ## S1 Machine pass (≈20k tokens, machine time per ADAPTER)
