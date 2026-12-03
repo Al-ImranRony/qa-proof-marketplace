@@ -87,6 +87,23 @@ is real or writes a fix.
 **Between releases:** on every merge, run S1 on the touched suites plus the one review lens that matches the touched
 risk paths. Freeze day then shrinks to the exit check and the human sign-off.
 
+## Gets better with every run
+
+Each project keeps its own memory in `docs/qa-proof/` (`LEARNINGS.md` plus three small tables), so the skill sharpens on
+your app without anyone editing it:
+
+- **Estimates calibrate.** Every run records its real tokens and hours. After three runs of a tier, `pick_tier.sh`
+  scales that tier's estimate by your project's real median, so budgets and pause points fit your app.
+- **Late finds become early checks.** A bug caught late, or by a person, adds a rule to the earliest stage or reviewer
+  that could have caught it, and becomes a bug to plant in the next exit check.
+- **Escaped bugs close the loop.** Tell it a bug slipped past a release-ready run: it writes the failing test, fixes it,
+  adds the missing rule and re-proves the tests by planting that bug first.
+- **Noise and questions shrink.** Findings that keep proving false become "don't report" rules; questions you always
+  answer with the default stop being asked.
+- **Spend follows yield.** A reviewer that finds nothing four runs running is suggested for demotion; cutting coverage
+  always needs your OK.
+- **Lessons for every app** are kept as proposals and sent to this repo as a pull request only when you ask.
+
 ## Works with any iOS app
 
 On the first run in a project, `ios_discover.sh` finds Xcode, the workspace or project, the package tooling
@@ -154,7 +171,8 @@ qa-proof/skills/qa-proof/
   scripts/ios_test.sh              any scheme, sim or device, sanitizers, coverage, quiet output
   scripts/pick_tier.sh             tier + estimate from a diff, or from a test brief's files
   scripts/quiet_run.sh             log to disk, counts on screen
-  templates/PROJECT.md, INTAKE.md, SCOPE.md, LEDGER.md
+  scripts/learn.sh                 run memory: calibration, reviewer yield, escaped bugs
+  templates/PROJECT.md, INTAKE.md, SCOPE.md, LEDGER.md, LEARNINGS.md
 ```
 
 ## What it won't do

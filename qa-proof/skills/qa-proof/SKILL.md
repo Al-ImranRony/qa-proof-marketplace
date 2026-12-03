@@ -1,6 +1,6 @@
 ---
 name: qa-proof
-description: Run the QA-proof pipeline that takes an iOS app's module, feature or release version from code freeze to release-ready with the fewest tokens and hours, replacing a manual QA pass. Works for any iOS app type and setup (UIKit/SwiftUI, project/workspace, SPM/CocoaPods/XcodeGen/Tuist). Use when the user asks to QA, harden, release-check or "make release-ready" a module, feature, branch or version, to run a QA-proof stage (freeze, machine pass, matrix, gap tests, UI run, device run, risk review, fix loop, exit check), to pick a QA tier or estimate QA time/tokens, to collect or turn specs, tickets, PRs, release notes or a test area into a test brief for QA, to run QA continuously between releases, or to write the PM QA report.
+description: Run the QA-proof pipeline that takes an iOS app's module, feature or release version from code freeze to release-ready with the fewest tokens and hours, replacing a manual QA pass. Works for any iOS app type and setup (UIKit/SwiftUI, project/workspace, SPM/CocoaPods/XcodeGen/Tuist). Use when the user asks to QA, harden, release-check or "make release-ready" a module, feature, branch or version, to run a QA-proof stage (freeze, machine pass, matrix, gap tests, UI run, device run, risk review, fix loop, exit check), to pick a QA tier or estimate QA time/tokens, to collect or turn specs, tickets, PRs, release notes or a test area into a test brief for QA, to record a bug that slipped past a release-ready run, to review what QA-proof has learned in a project, to run QA continuously between releases, or to write the PM QA report.
 ---
 
 # QA-proof: freeze to release-ready
@@ -23,6 +23,7 @@ Look for the project's settings file: `qa-proof.md` at the repo root, then `docs
   1. Run `scripts/ios_discover.sh --devices`. It finds Xcode, the workspace/project, package tooling, schemes, targets, test bundles, test plans, StoreKit configs, OS range, extensions, usage descriptions, background modes, entitlements, imports, and the **capability packs** the app uses.
   2. Copy `templates/PROJECT.md` to `docs/qa-proof/PROJECT.md` and fill it from that output and the repo (README, CLAUDE.md/AGENTS.md). Map modules to folders. Discovery guesses packs from imports and names: confirm the `packs` line in the intake (add one it missed, such as `teleprompter` in an app that never says "prompter" in code; drop a false one), since a pack decides which questions, risks and checks the run pays for.
   3. No test target? S3 creates one (needs the user's OK to edit the project). No UI test target? Same for S4.
+- **Every run:** read the **Active rules** of `docs/qa-proof/LEARNINGS.md` (≤30 rows; not the rest) and run `scripts/learn.sh report` (a few lines). Apply each rule where it names: a brief question it answers is not asked, a lens rule goes into that lens's reviewer brief, an escape pattern goes into S8's planted bugs.
 
 ## 0c. Project intake (once per app)
 
@@ -107,7 +108,15 @@ Stage details: `references/stages.md` (read only the current stage's section). T
 
 ## 5. Finish
 
-- Ledger: tier, stage rows, bugs, human checklist status, `release-ready at <commit>` after S8, `harness validated at <commit>` if S8 planted bugs. Record actual hours and tokens next to the estimate so later estimates improve.
+- Ledger: tier, stage rows, bugs, human checklist status, `release-ready at <commit>` after S8, `harness validated at <commit>` if S8 planted bugs. Record actual hours and tokens next to the estimate.
+- **Learn from the run** (every run, ≤15k tokens; `templates/LEARNINGS.md` → `docs/qa-proof/LEARNINGS.md`). Numbers go through `scripts/learn.sh`, lessons into the Active rules, each with its evidence:
+  1. `learn.sh run <target> <tier> <changed-lines> <est-k> <actual-k> <est-h> <actual-h> <bugs>`, and `learn.sh lens <target> <lens> <findings> <verified>` for each S6 lens. After 3 runs of a tier, `pick_tier.sh` scales that tier's estimate by this project's real median (clamped ×0.5–×2).
+  2. **Late finds become early checks.** A bug found in S4/S5/S7/S8 or by a person: name the earliest stage or lens that could have caught it and add a rule there (a lens check, a matrix row kind, a brief question). It also becomes a planted-bug pattern for the next S8.
+  3. **Noise becomes a filter.** A kind of finding the verifier dropped in two runs: a "do not report" rule for that lens.
+  4. **The brief gets shorter.** A question answered with its default twice: a rule to use the default without asking. A requirement the user corrected at playback: a rule about that spec source.
+  5. **Spend follows yield.** `learn.sh report` suggests lenses that found nothing in their last 4 runs. Demoting one (run only as a focus lens or when a pack risk names it) cuts coverage, so it needs the user's OK, written in the rule; rules that add checks apply at once.
+  6. **Prune.** A rule not useful in 5 runs moves to Retired. A lesson that would help any app goes under Proposals; send it upstream as a PR to the skill's repo only when the user asks. Never edit the installed skill.
+- **A bug that slipped through** (found after `release-ready at`, by QA, users or crash reports): `learn.sh escape <target> <missed-by> "<symptom>"`, write the failing test, fix it through S7, add the rule from step 2, and clear `harness validated at` so the next S8 plants bugs again, this pattern first.
 - Commit only the task's files when the user asks.
 - PM report on request: `references/report.md`.
 

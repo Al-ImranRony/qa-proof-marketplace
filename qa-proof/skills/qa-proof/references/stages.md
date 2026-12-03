@@ -34,7 +34,7 @@ Each stage: what it does, its inputs, how, what it writes, when it is done, its 
 - **Done:** 0 leaks, peaks under the ADAPTER memory limit, soak with no crash/hang.
 
 ## S6 Risk review (≈100–400k; the most bugs per token)
-- **Do:** one reviewer subagent per lens in `review-lenses.md` that the ADAPTER enables, `model: sonnet`, each given only its lens text, the BRIEF's must-check areas, and the file list (BRIEF paths ∩ risk paths, then the rest of the BRIEF paths; Light: the diff inside them). The BRIEF's `focus` lenses always run; others only if the ADAPTER enables them and a file in the list matches. Run them in parallel.
+- **Do:** one reviewer subagent per lens in `review-lenses.md` that the ADAPTER enables, `model: sonnet`, each given only its lens text, that lens's Active rules from `LEARNINGS.md` (checks to add, findings not to report), the BRIEF's must-check areas, and the file list (BRIEF paths ∩ risk paths, then the rest of the BRIEF paths; Light: the diff inside them). The BRIEF's `focus` lenses always run; others only if the ADAPTER enables them and a file in the list matches. Run them in parallel.
 - **Verify:** for each finding, the session model checks it against the code and writes a failing test or exact reproduction. No proof → drop it. Proven → bug row.
 - **Done:** every finding is a bug row or dropped with a one-line reason.
 
@@ -45,5 +45,5 @@ Each stage: what it does, its inputs, how, what it writes, when it is done, its 
 
 ## S8 Exit check (≈30–80k)
 - **Rules:** two clean S1 runs in a row; monkey/stress minutes per ADAPTER, 0 crashes; matrix rows covered or human, every BRIEF R-row included; every must-check area answered (a bug row or a test that shows it works); no open critical/major bug.
-- **Planted bugs (only when the harness is new or changed):** in a scratch worktree, plant 10 realistic bugs, one per risk area; run S1 and S4; must catch ≥9. A miss = a new test, not a pass. Record `harness validated at <commit>`.
+- **Planted bugs (only when the harness is new or changed):** in a scratch worktree, plant 10 realistic bugs, one per risk area, recorded escapes' patterns first (`escapes.tsv`); run S1 and S4; must catch ≥9. A miss = a new test, not a pass. Record `harness validated at <commit>`.
 - **Done:** all rules met; LEDGER says `release-ready at <commit>`; the human checklist status is listed.
