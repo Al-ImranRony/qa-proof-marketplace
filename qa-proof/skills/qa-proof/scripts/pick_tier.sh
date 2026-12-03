@@ -1,0 +1,52 @@
+#!/bin/bash
+# Suggest a QA-proof tier per module from the change since a base ref: pick_tier.sh <base-ref> [path] [adapter]
+set -u
+BASE=${1:?usage: pick_tier.sh <base-ref> [path] [adapter]}; ONLY=${2:-}; AD=${3:-}
+ROOT=$(git rev-parse --show-toplevel) || exit 1; cd "$ROOT" || exit 1
+if [ -z "$AD" ]; then for f in qa-proof.md docs/qa-proof/PROJECT.md; do [ -f "$f" ] && AD=$f && break; done; fi
+[ -z "$AD" ] && { echo "No adapter (qa-proof.md or docs/qa-proof/PROJECT.md): create it from the skill's templates/PROJECT.md."; exit 2; }
+git rev-parse -q --verify "$BASE^{commit}" >/dev/null || { echo "Unknown base ref: $BASE"; exit 2; }
+CFG=$(awk '/^```qa-proof/{f=1;next} /^```/{f=0} f' "$AD")
+get() { echo "$CFG" | awk -v k="$1" '$1==k{$1="";sub(/^ /,"");print;exit}'; }
+LIGHT=$(get light_max_lines); LIGHT=${LIGHT:-300}
+FULL=$(get full_min_lines); FULL=${FULL:-3000}
+EXT=$(get source_ext); EXT=${EXT:-swift m h}
+EXTRE="\\.($(echo $EXT | tr ' ' '|'))\$"
+RISKS=$(echo "$CFG" | awk '$1=="risk"{print $2}')
+
+assess() { # name path ledger
+  local name=$1 p=$2 ledger=$3 stat lines files added tier why
+  stat=$(git diff --numstat "$BASE" -- "$p" | awk -v re="$EXTRE" '$3 ~ re')
+  added=$({ git diff --name-only --diff-filter=A "$BASE" -- "$p"; git ls-files --others --exclude-standard -- "$p"; } | grep -cE "$EXTRE")
+  [ -z "$stat" ] && [ "$added" -eq 0 ] && return 1
+  lines=$(echo "$stat" | awk 'NF{a+=($1=="-"?0:$1)+($2=="-"?0:$2)} END{print a+0}')
+  files=$(echo "$stat" | awk 'NF' | wc -l | tr -d ' ')
+  if [ ! -f "$ledger" ] || ! grep -qi "harness validated at" "$ledger"; then
+    if [ "$lines" -le "$LIGHT" ] && [ "$added" -eq 0 ]; then tier=Light; why="no harness yet, but a small change: existing tests only"
+    else tier=Full; why="no validated harness yet"; fi
+  elif [ "$lines" -gt "$FULL" ]; then tier=Full; why="$lines changed lines > $FULL"
+  elif [ "$lines" -gt "$LIGHT" ] || [ "$added" -gt 0 ]; then tier=Standard; why="$lines changed lines, $added new files"
+  else tier=Light; why="$lines changed lines, no new files"; fi
+  echo "$name: $tier ($why; $files files changed; ledger $ledger)"
+  size=$(git ls-files -- "$p" | grep -E "$EXTRE" | grep -viE "(^|/)(Pods|Carthage|Vendor|ThirdParty|External)/" | tr '\n' '\0' | xargs -0 cat 2>/dev/null | wc -l | tr -d ' ')
+  echo "$tier $size $lines" | awk '{t=$1; s=$2/12000; if(t=="Light") s=$3/300; if(s<0.3)s=0.3; if(s>3){s=3; split_note=1}
+    k=(t=="Light"?150:(t=="Standard"?400:800))*s; h=(t=="Light"?4:(t=="Standard"?8:12))*(0.5+s/2)
+    printf "  estimate: ~%dk tokens (front-tier model ~%dk: judging, verifying, fixing; Sonnet ~%dk: reviews, matrix, tests; Haiku ~%dk: logs) · ~%.0f h wall clock, about a third of it unattended machine/device runs · module %d source lines\n", k, k*0.35, k*0.55, k*0.10, h, $2
+    if(split_note) print "  note: too large for one run; split it into module lines in the settings file and run each module at its own tier"}'
+  echo "$stat" | awk 'NF{print $3}' | while read -r f; do for r in $RISKS; do case $f in "$r"*) echo "  risk: $f";; esac; done; done | sort -u | head -40
+}
+
+MODS=$(echo "$CFG" | awk '$1=="module"{print $2, $3, $4}')
+if [ -n "$ONLY" ]; then
+  line=$(echo "$MODS" | awk -v p="$ONLY" 'index(p,$2)==1 || index($2,p)==1{print; exit}')
+  if [ -n "$line" ]; then set -- $line; assess "$1" "$ONLY" "$3" || echo "$1: no source changes since $BASE"
+  else n=$(basename "$ONLY"); assess "$n" "$ONLY" "docs/qa-proof/$n/LEDGER.md" || echo "$n: no source changes since $BASE"; fi
+  exit 0
+fi
+any=0
+while read -r name path ledger; do [ -z "$name" ] && continue; assess "$name" "$path" "$ledger" && any=1; done <<< "$MODS"
+[ $any -eq 0 ] && echo "No module in $AD changed since $BASE."
+paths=$(echo "$MODS" | awk '{printf "%s ", $2}')
+other=$(git diff --name-only "$BASE" | grep -E "$EXTRE" | awk -v ps="$paths" 'BEGIN{n=split(ps,a," ")} {for(i=1;i<=n;i++) if(index($0,a[i])==1) next; c++} END{print c+0}')
+[ "$other" -gt 0 ] && echo "unmapped: $other changed source files outside the adapter's modules (add module lines, or run with a path)"
+exit 0

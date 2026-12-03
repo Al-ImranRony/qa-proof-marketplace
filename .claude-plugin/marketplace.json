@@ -1,0 +1,12 @@
+{
+  "name": "irony-skills",
+  "description": "Rony's Claude Code skills",
+  "owner": { "name": "Rony" },
+  "plugins": [
+    {
+      "name": "qa-proof",
+      "source": "./qa-proof",
+      "description": "Takes an iOS module, feature or release from code freeze to release-ready by machine: sanitizers, test matrix, gap tests, simulator and device runs, risk review, fix loop, planted-bug exit check"
+    }
+  ]
+}

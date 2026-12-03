@@ -1,0 +1,128 @@
+# iOS capability packs
+
+`ios_discover.sh` prints `capability_packs`. Each pack below says what to learn (specs), what goes wrong (risks, fed to the S6 lenses), what a machine can check (by layer), and the human residue (what only a person can judge, with why). Use only the packs the app has. Read only their sections.
+
+How to use a pack:
+1. **Specs:** turn "Learn" into matrix rows from the code first (types, screens, settings, strings). Ask the user only what the code can't answer, in one message, lettered, with a recommended default.
+2. **Risks:** add the pack's risks to the named lens brief in S6.
+3. **Checks:** each check becomes a matrix row with its layer (unit / ui / device).
+4. **Human residue:** goes to the human checklist with its "why". Anything a machine could check never goes there.
+
+---
+
+## core (every app)
+- **Learn:** screens and navigation map; onboarding and paywall order; permissions and when each is asked; supported devices (iPhone/iPad, orientations), OS range, languages, dark mode; offline behaviour; analytics events.
+- **Risks:** state — cold/warm launch, background/foreground mid-task, low memory, interrupted onboarding; memory — leaks per screen, image/video peaks on the lowest device; concurrency — main-thread work (hangs), races on shared state; compliance — permission asked before context, purpose strings vague, tracking before consent.
+- **Checks:** unit — view models, formatters, persistence round-trips; ui — every screen reachable, a monkey run, `performAccessibilityAudit`, Dynamic Type XXL, dark mode, RTL language, iPad split view and rotation; device — launch time, memory per screen, hangs (os_signpost / MetricKit), a soak.
+- **Human:** visual polish and copy tone (taste); first-run feel on a real phone (5 min).
+
+## photo-editing (Core Image, Metal, Photos)
+- **Learn:** every tool and its output; export formats, sizes, quality, HDR/colour space; premium tools; undo depth; drafts.
+- **Risks:** memory — full-size copies, several buffers alive, 48 MP / panorama input; correctness — orientation, colour space (P3, HDR), alpha, EXIF/location kept or stripped as promised; state — undo after export, draft restore; money — premium output exportable for free.
+- **Checks:** unit — golden images per filter at ≤1/255, orientation matrix (8 EXIF orientations), export byte checks; device — peak memory on the largest photo; ui — every tool applies and undoes.
+- **Human:** look quality of new filters (taste, 3 min).
+
+## video-editing (AVFoundation composition/export) — also Reels and Story makers
+- **Learn:** timeline rules (clip count, length limits), transitions, text/sticker layers, music, export presets (resolution, fps, HDR, aspect ratios 9:16, 1:1), templates and their downloads.
+- **Risks:** memory/heat — export of 4K/60 or long clips, thermal throttling; correctness — audio/video sync drift, frame-accurate trims, rotation of portrait clips, variable frame rate input, HDR to SDR; state — export cancelled, app backgrounded mid-export, phone call during preview, storage full; licensing — bundled music used outside its licence.
+- **Checks:** unit — composition builder outputs (durations, time ranges), template JSON decode; device — export each preset and read back duration/fps/size/sync (AVAsset checks), background during export, low storage; ui — timeline edits, undo.
+- **Human:** feel of scrubbing and transitions on device (5 min); a real share to Instagram/TikTok (third-party app, 3 min).
+
+## camera (AVCaptureSession)
+- **Learn:** modes, lenses, flash, zoom, formats, what is saved (original, depth, live photo).
+- **Risks:** state — interruptions (call, Siri, another camera app), session runtime errors, permission revoked; memory — capture pipeline peaks; privacy — anything recorded or saved without the shutter; heat.
+- **Checks:** unit — mode/settings models; device — capture per mode, peak memory, soak with thermal reading, interruption recovery, Reset Media Services.
+- **Human:** a real phone call mid-preview, real people in real light (8 min).
+
+## audio (AVAudioEngine, players, equalizers, ringtone makers)
+- **Learn:** effects/EQ bands and ranges, presets, background playback, file import/export formats (m4r for ringtones, length ≤40 s), Music library access.
+- **Risks:** state — audio session interruptions (call, Siri, alarms), route changes (headphones out must pause), Bluetooth/AirPlay, background/lock screen controls, other apps' audio mixing; correctness — clipping at max gain, sample-rate mismatch, export length/format; concurrency — render-thread allocations or locks (glitches).
+- **Checks:** unit — EQ math, preset save/load, export metadata (format, duration, sample rate); device — interruption and route-change notifications replayed, background play 10 min, Now Playing info; ui — controls reachable.
+- **Human:** listening test of EQ presets on headphones (taste, 5 min); GarageBand/Settings ringtone install path (system UI, 3 min).
+
+## screen-recording (ReplayKit, broadcast extension)
+- **Learn:** in-app vs system-wide broadcast, mic/front-camera overlay, output quality, editing after recording, where files go (app group).
+- **Risks:** memory — the broadcast upload extension's hard limit (~50 MB): any image buffer copy crashes it; state — recording stopped by system (call, lock, low storage), extension ↔ app hand-off through the app group, file finalisation when killed; privacy — protected content and keyboard capture handling; concurrency — sample buffer handler thread.
+- **Checks:** unit — app-group file hand-off, finaliser; device — extension peak memory with Instruments/MetricKit during a 10-min broadcast, stop by lock/call, low storage; ui — start/stop flow via the in-app picker where possible.
+- **Human:** starting a system broadcast from Control Center (system UI, 3 min).
+
+## vpn-network (NetworkExtension)
+- **Learn:** protocols (IKEv2, WireGuard, custom), servers list source, on-demand rules, kill switch, split tunnelling, account/subscription coupling.
+- **Risks:** state — connect/disconnect/reconnect across Wi-Fi ↔ cellular, sleep, airplane mode, server down, config removed in Settings; privacy — DNS or IP leaks while connecting or when the tunnel drops, logging of traffic or IPs, credentials in UserDefaults instead of Keychain; memory — packet tunnel provider limit (~15–50 MB); money — VPN usable after the subscription ends; compliance — VPN app rules (organisation account, NEVPNManager purpose, privacy policy).
+- **Checks:** unit — config builders, server list parsing, on-demand rules, Keychain storage; device — tunnel up/down states, reconnect after network switch, provider memory, DNS leak probe (resolve through the tunnel only), kill switch blocks traffic.
+- **Human:** a real network move (walk off Wi-Fi) and a country/server speed sanity check (10 min).
+
+## purchases (StoreKit, RevenueCat and others)
+- **Learn:** products, trials, offers, paywall placements and sources, what each tier unlocks, restore, family sharing, refunds.
+- **Risks:** money — premium reachable without entitlement, entitlement lost after relaunch/offline, expiry/refund/grace period not re-checked, double unlock; state — purchase interrupted, pending (Ask to Buy), paywall dismissed mid-purchase; compliance — price/terms shown, restore button, trial wording.
+- **Checks:** unit — entitlement logic with `SKTestSession` (buy, expire, refund, revoke, grace, Ask to Buy), every gate's decision function; ui — each paywall placement opens and closes, restore flow.
+- **Human:** one sandbox purchase and restore on a real device with a sandbox account (Apple account login; 10 min).
+
+## ads-tracking (AdMob, ATT, attribution)
+- **Learn:** ad formats and placements, frequency caps, premium removes ads, ATT prompt timing, SDKs and their data.
+- **Risks:** state — ad shown over a paywall or mid-task, app-open ad racing the splash; compliance — ATT before tracking SDK starts, privacy manifest entries, children's data; memory — ad views leaking.
+- **Checks:** unit — placement/cap logic, premium-no-ads; ui — no ad covers system prompts; static — privacy manifest vs SDKs.
+- **Human:** none beyond core (ads are test ads in QA builds).
+
+## notifications (UserNotifications, push)
+- **Learn:** local schedules, push types, deep link routes, permission timing, quiet hours.
+- **Risks:** state — schedules across time zones, DST, device restart, permission denied later; cold-launch deep link before UI exists; duplicates.
+- **Checks:** unit — schedule builder across time zones/DST (inject clock and calendar), route parser; ui/sim — `xcrun simctl push` payloads cold and warm.
+- **Human:** a real push on a real device after a day idle (overnight, 2 min).
+
+## health (HealthKit) — fasting, fitness, sleep
+- **Learn:** types read/written, units, what is computed (fasting windows, streaks), reminders.
+- **Risks:** correctness — time zone travel and DST inside a fast, midnight crossing, units/locales; privacy — health data in analytics or logs; state — permission partially granted, data deleted in Health.
+- **Checks:** unit — fasting/streak math with an injected clock over DST and zone changes; HealthKit writes via a mock store; device — authorisation sheet path (no tapping prompts automatically).
+- **Human:** a real fast over a day boundary (passive, check next day, 2 min).
+
+## widgets-live (WidgetKit, Live Activities)
+- **Learn:** widget families, timelines, refresh budget, Live Activity start/update/end.
+- **Risks:** data out of date, app group sync, timeline crash on empty data, budget exhaustion.
+- **Checks:** unit — timeline provider with empty/full/stale data; snapshot tests per family; sim — Live Activity lifecycle.
+- **Human:** home-screen look in light/dark/tinted (taste, 2 min).
+
+## data-sync (Core Data, SwiftData, CloudKit, Realm)
+- **Learn:** model versions, migrations, sync rules, conflict policy, backup/export.
+- **Risks:** migration from every shipped model version, data loss on failed load, conflicts across devices, main-thread fetches, store growth.
+- **Checks:** unit — migrate fixtures of each shipped version, round-trip, conflict merge; device — large-store performance.
+- **Human:** two-device sync with a real iCloud account (Apple login; 5 min).
+
+## documents-pdf (invoices, receipts, reports)
+- **Learn:** templates, fields, tax/discount/currency rules, numbering, PDF/print/share, clients and items storage.
+- **Risks:** correctness — rounding, currency and locale formats, tax combinations, long text overflow, multi-page breaks, invoice number collisions; data loss; privacy — client data in logs/analytics.
+- **Checks:** unit — totals math table-driven (taxes, discounts, rounding modes, currencies), number sequence; snapshot of rendered PDF pages per template and locale; ui — create → preview → share.
+- **Human:** print on a real printer (hardware, optional 3 min).
+
+## location (CoreLocation, MapKit)
+- **Risks:** permission levels (when-in-use/always/precise), background updates, battery, privacy of stored traces.
+- **Checks:** unit — logic with simulated locations; sim — GPX routes.
+- **Human:** real-world walk only if accuracy matters (10 min).
+
+## on-device-ml (Core ML, Vision, Speech)
+- **Risks:** model load memory and time, wrong-orientation input, failure paths (fail closed for privacy features), older devices without Neural Engine.
+- **Checks:** unit — fixtures with expected outputs and thresholds, failure injection; device — load time and peak on the lowest device.
+- **Human:** real-world variety (people, light) when output is user-facing (5 min).
+
+## networking (URLSession, APIs, downloads)
+- **Risks:** timeouts (explicit), retries, offline, slow network, decode failures on missing keys, cache staleness, secrets in the binary.
+- **Checks:** unit — decoders with missing/extra keys, fixtures; Network Link Conditioner profiles on sim; static — no hard-coded secrets.
+- **Human:** none.
+
+## auth-security (Sign in with Apple, Face ID, Keychain)
+- **Risks:** token refresh, sign-out clears data, Keychain vs UserDefaults, biometric fallback, account deletion (required by App Store rules).
+- **Checks:** unit — token lifecycle, Keychain wrapper; ui — sign-out/delete flows.
+- **Human:** one real Sign in with Apple (Apple login, 2 min).
+
+## intents-shortcuts (App Intents, Siri)
+- **Checks:** unit — intent perform paths; sim — `xcrun simctl` URL/shortcut launch cold/warm.
+- **Human:** say the Siri phrase once (voice, 1 min).
+
+## background-work (BGTaskScheduler, background modes)
+- **Risks:** task expiry handler missing, work after suspension, declared modes unused (App Review).
+- **Checks:** unit — task handlers with expiry; sim — `_simulateLaunchForTaskWithIdentifier` via debugger where available.
+
+## extensions (share, keyboard, broadcast, widgets, notification service)
+- **Risks:** per-extension memory limits, app-group hand-off, extension running without the app, release signing of app groups.
+- **Checks:** unit — shared code in a framework tested once; device — extension peak memory.
+- **Human:** invoke each extension from its system entry point once (system UI, 1 min each).
