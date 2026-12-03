@@ -1,6 +1,6 @@
 ---
 name: qa-proof
-description: Run the QA-proof pipeline that takes an iOS app's module, feature or release version from code freeze to release-ready with the fewest tokens and hours, replacing a manual QA pass. Works for any iOS app type and setup (UIKit/SwiftUI, project/workspace, SPM/CocoaPods/XcodeGen/Tuist). Use when the user asks to QA, harden, release-check or "make release-ready" a module, feature, branch or version, to run a QA-proof stage (freeze, machine pass, matrix, gap tests, UI run, device run, risk review, fix loop, exit check), to pick a QA tier or estimate QA time/tokens, to run QA continuously between releases, or to write the PM QA report.
+description: Run the QA-proof pipeline that takes an iOS app's module, feature or release version from code freeze to release-ready with the fewest tokens and hours, replacing a manual QA pass. Works for any iOS app type and setup (UIKit/SwiftUI, project/workspace, SPM/CocoaPods/XcodeGen/Tuist). Use when the user asks to QA, harden, release-check or "make release-ready" a module, feature, branch or version, to run a QA-proof stage (freeze, machine pass, matrix, gap tests, UI run, device run, risk review, fix loop, exit check), to pick a QA tier or estimate QA time/tokens, to collect or turn specs, tickets, PRs, release notes or a test area into a test brief for QA, to run QA continuously between releases, or to write the PM QA report.
 ---
 
 # QA-proof: freeze to release-ready
@@ -10,43 +10,40 @@ description: Run the QA-proof pipeline that takes an iOS app's module, feature o
 ## 0a. Platform check (first)
 
 The build, test and simulator stages need **macOS with Xcode** (`xcodebuild`, `xcrun simctl`). On Windows or Linux:
-- Do intake (0b), spec learning (1), the matrix (S2) and the static review lenses (S6, reading only) there.
+- Do the settings, the project intake and the test brief (0b–1), the matrix (S2) and the static review lenses (S6, reading only) there.
 - Tell the user that S0 freeze, S1, S3–S5, S7 and S8 need a Mac: their own, a remote Mac, or a macOS CI runner. Ask which, once, then stop before those stages. Do not try to build on Windows.
 
-## 0b. Intake gate (required before any stage)
+Two gates come before any stage: the **project intake** (once per app: how to build, test and sign off) and the **test brief** (every run: exactly what to check). Both ask the user only what the repo can't tell, in one message each.
 
-No stage runs until the spec intake is complete. Its questions are in `templates/INTAKE.md`.
-1. Copy `templates/INTAKE.md` to `docs/qa-proof/INTAKE.md` in the target repo (or reuse it if it exists) and read what is already answered there, in the settings file, and in the repo (README, CLAUDE.md/AGENTS.md, spec files, PRD/acceptance docs, Figma links).
-2. Ask **every still-missing required item in ONE message**, lettered, each with a recommended default. Items marked `optional` may be skipped.
-3. Record each answer in `INTAKE.md` with who answered and the date. If the user says "use defaults", write each default into `INTAKE.md` marked `(default)`, so the run is auditable.
-4. An item the repo answers is not asked again. A scanner-type app (VisionKit, AVCapture, PDFKit, OCR) also needs section D of `INTAKE.md`.
-
-The intake gate is what makes the run efficient: the matrix (S2), the gap tests (S3) and the human checklist are only as good as these answers.
-
-## 0c. Settings
+## 0b. Settings (once per app)
 
 Look for the project's settings file: `qa-proof.md` at the repo root, then `docs/qa-proof/PROJECT.md`.
 - **Found:** read it. Its rules beat this skill's defaults.
-- **Missing (first run in a project, one-time):**
+- **Missing (first run in a project):**
   1. Run `scripts/ios_discover.sh --devices`. It finds Xcode, the workspace/project, package tooling, schemes, targets, test bundles, test plans, StoreKit configs, OS range, extensions, usage descriptions, background modes, entitlements, imports, and the **capability packs** the app uses.
   2. Copy `templates/PROJECT.md` to `docs/qa-proof/PROJECT.md` and fill it from that output and the repo (README, CLAUDE.md/AGENTS.md). Map modules to folders.
-  3. Ask the user, in ONE message with lettered questions and a recommended default each, only what the repo can't tell: which physical device, what "done" means for subjective features, who signs off, anything a pack's "Learn" list needs that the code doesn't show.
-  4. No test target? S3 creates one (needs the user's OK to edit the project). No UI test target? Same for S4.
+  3. No test target? S3 creates one (needs the user's OK to edit the project). No UI test target? Same for S4.
 
-Then read the target's ledger (path from the module line; new target → copy `templates/LEDGER.md`).
+## 0c. Project intake (once per app)
 
-## 1. Learn the specs
+Questions: `templates/INTAKE.md`. Copy it to `docs/qa-proof/INTAKE.md` (or reuse it), fill every item the settings file and the repo already answer, then ask **every still-missing required item in ONE message**, lettered, each with a recommended default. Section D is built from the packs discovery printed: each pack's **Ask** line (or, without one, its **Learn** items), minus what the code shows. Record each answer with who and when; "use defaults" writes each default marked `(default)`. An answered item is never asked again; revisit only when the app changes (new pack, new target, new sign-off owner).
 
-Most apps have no spec documents, so specs come from three places, in this order:
-1. **The code:** screens, view models, settings, persisted keys, strings, analytics events, server payloads. Sonnet subagent, returns a feature list.
-2. **The capability packs** in `references/ios-capability-packs.md` for every pack discovery printed: their "Learn" items, risks, checks and human residue.
-3. **The user:** only the gaps, one lettered message. Record answers in the settings file so they are never asked again.
+## 1. Test brief (every run, required before S0)
 
-The result feeds S2 (matrix rows) and S6 (lens briefs).
+The brief says exactly which behaviours and code areas this run covers, so every later stage spends tokens only there. Template: `templates/SCOPE.md` → `docs/qa-proof/<target>/SCOPE.md`, beside the target's ledger (new target → also copy `templates/LEDGER.md`).
+
+1. **Collect what the user gave, in any form.** Free text, spec/PRD/acceptance files, release notes, a PR (`gh pr view <n> --json title,body,files`), a ticket or doc link (read it through a connected tool; if the tool needs sign-in, ask the user to paste it), screenshots or Figma frames (read the images), a crash or bug report, or just "the export flow". Note each source in section 1. No input beyond a module name → the code and the packs are the spec (step 2 still runs).
+2. **Turn it into requirements** (sonnet subagent, ≤40 lines back): one row per behaviour a tester could pass or fail, each with a one-line given/when/then check, its source, kind and priority. Add the touched packs' **Learn** and **Checks** items for the area, and, when the spec is thin, what the code itself promises (screens, settings, strings, analytics events, persisted keys). Never invent a behaviour without a source; a guess is an open question.
+3. **Anchor each requirement in the code** (same subagent): grep for its screen, type, string or event and record the file in Anchor. The union of anchors becomes the `path` lines of the config block; this, not the module's whole folder, is what S6 reviews and S2 maps. No anchor found → open question ("is this built yet?").
+4. **Reconcile with the change:** `git diff --name-only <base>` over the module. A changed source file no requirement anchors → either add the requirement it implies or ask about it ("`Foo.swift` changed but nothing in the brief covers it: in scope?"). This is where unplanned changes and silent regressions get caught.
+5. **Ask once.** One message: the open questions (≤8, lettered, a recommended default each), then a **playback**: 3–6 lines of what will be checked (requirement count by priority), how deep (tier and estimate from `pick_tier.sh <base> --scope <SCOPE.md>`), what is out of scope, what people will still do by hand. A precise request (named behaviours, a PR, a bug to reproduce) may have no questions: show the playback only.
+6. **Wait for a "go".** No S0 before it. Record who confirmed and when. A later scope change goes in "Changes after confirmation" with the stages it reruns.
+
+How the brief steers the run: `pick_tier.sh --scope` sizes the tier on the brief's paths only; S2 starts from the R-rows (they are the matrix's first rows, P0 first); S3 writes P0/P1 gaps first; S6 reviewers get the brief's paths ∩ risk paths and its `focus` lenses first; S4/S5 flows follow the brief's conditions; the human checklist takes only items for the brief's areas; S8 passes only when every R-row is covered or human; the report answers each R-row pass/fail/human.
 
 ## 2. Pick the tier, get the estimate
 
-Run `scripts/pick_tier.sh <base-ref> [module-path]`. Base ref = last release tag or the ledger's `release-ready at`. It prints, per changed module: tier, why, risk files touched, and an **estimate** of tokens per model and hours. Show the estimate to the user before starting a Standard or Full run.
+Run `scripts/pick_tier.sh <base-ref> --scope docs/qa-proof/<target>/SCOPE.md` (or `<base-ref> [module-path]` before a brief exists). Base ref = last release tag or the ledger's `release-ready at`. It prints, per changed module: tier, why, risk files touched, and an **estimate** of tokens per model and hours. Show the estimate to the user before starting a Standard or Full run.
 
 | Tier | When | Stages | Target (medium module, ~12k lines) |
 |---|---|---|---|
@@ -73,14 +70,14 @@ Stage details: `references/stages.md` (read only the current stage's section). T
 **Wave A — at freeze, all in parallel**
 - S0 Freeze: commit, tier, base ref, estimate into the ledger.
 - S1 Machine pass and S5 Device run: in the background (`run_in_background`); machine time, not tokens. Don't poll.
-- S6 Risk review: one sonnet subagent per lens (`references/review-lenses.md`) plus each pack's risks for that lens, on the risk files (Light: the diff). You verify each finding.
-- Human checklist (settings bank + packs' human residue, touched areas only) goes to the person now.
+- S6 Risk review: one sonnet subagent per lens (`references/review-lenses.md`) plus each pack's risks for that lens, on the brief's paths ∩ risk paths (Light: the diff inside the brief's paths); the brief's `focus` lenses first, its must-check areas named in every brief. You verify each finding.
+- Human checklist (settings bank + packs' human residue, the brief's areas only) goes to the person now.
 
-**Wave B — coverage where risk is** (Standard/Full): S2 matrix from the specs and packs' checks, risky areas first; S3 gap tests (≤4 batches); S4 UI flows for new screens, monkey, accessibility audit.
+**Wave B — coverage where risk is** (Standard/Full): S2 matrix seeded with the brief's R-rows (P0 first), then packs' checks for the brief's areas; S3 gap tests (≤4 batches); S4 UI flows for new screens, monkey, accessibility audit.
 
 **Wave C — S7 fix loop, batched:** failing test first (run red), fix a batch in one area, run the module suite once per batch.
 
-**Wave D — S8 exit check:** two clean S1 runs, monkey minutes with 0 crashes, every matrix row covered or human, no open critical/major. Plant 10 bugs (one per risk area, scratch worktree, catch ≥9) only when the harness is new or changed since `harness validated at`.
+**Wave D — S8 exit check:** two clean S1 runs, monkey minutes with 0 crashes, every matrix row (every R-row included) covered or human, no open critical/major. Plant 10 bugs (one per risk area, scratch worktree, catch ≥9) only when the harness is new or changed since `harness validated at`.
 
 ## 4. Rules (every stage)
 

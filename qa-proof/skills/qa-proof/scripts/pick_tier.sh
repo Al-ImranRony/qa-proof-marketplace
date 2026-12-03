@@ -1,7 +1,12 @@
 #!/bin/bash
-# Suggest a QA-proof tier per module from the change since a base ref: pick_tier.sh <base-ref> [path] [adapter]
-set -u
-BASE=${1:?usage: pick_tier.sh <base-ref> [path] [adapter]}; ONLY=${2:-}; AD=${3:-}
+# Suggest a QA-proof tier per module from the change since a base ref:
+#   pick_tier.sh <base-ref> [path] [adapter]
+#   pick_tier.sh <base-ref> --scope <SCOPE.md> [adapter]   (size the run on a test brief's paths only)
+set -u; set -f
+USAGE="usage: pick_tier.sh <base-ref> [path | --scope <SCOPE.md>] [adapter]"
+BASE=${1:?$USAGE}; ONLY=${2:-}; AD=${3:-}; SCOPE=
+if [ "$ONLY" = "--scope" ]; then SCOPE=${3:?$USAGE}; AD=${4:-}; ONLY=; fi
+[ -n "$SCOPE" ] && [ -f "$SCOPE" ] && SCOPE=$(cd "$(dirname "$SCOPE")" && pwd)/$(basename "$SCOPE")
 ROOT=$(git rev-parse --show-toplevel) || exit 1; cd "$ROOT" || exit 1
 if [ -z "$AD" ]; then for f in qa-proof.md docs/qa-proof/PROJECT.md; do [ -f "$f" ] && AD=$f && break; done; fi
 [ -z "$AD" ] && { echo "No adapter (qa-proof.md or docs/qa-proof/PROJECT.md): create it from the skill's templates/PROJECT.md."; exit 2; }
@@ -16,8 +21,8 @@ RISKS=$(echo "$CFG" | awk '$1=="risk"{print $2}')
 
 assess() { # name path ledger
   local name=$1 p=$2 ledger=$3 stat lines files added tier why
-  stat=$(git diff --numstat "$BASE" -- "$p" | awk -v re="$EXTRE" '$3 ~ re')
-  added=$({ git diff --name-only --diff-filter=A "$BASE" -- "$p"; git ls-files --others --exclude-standard -- "$p"; } | grep -cE "$EXTRE")
+  stat=$(git diff --numstat "$BASE" -- $p | awk -v re="$EXTRE" '$3 ~ re')
+  added=$({ git diff --name-only --diff-filter=A "$BASE" -- $p; git ls-files --others --exclude-standard -- $p; } | grep -cE "$EXTRE")
   [ -z "$stat" ] && [ "$added" -eq 0 ] && return 1
   lines=$(echo "$stat" | awk 'NF{a+=($1=="-"?0:$1)+($2=="-"?0:$2)} END{print a+0}')
   files=$(echo "$stat" | awk 'NF' | wc -l | tr -d ' ')
@@ -28,13 +33,37 @@ assess() { # name path ledger
   elif [ "$lines" -gt "$LIGHT" ] || [ "$added" -gt 0 ]; then tier=Standard; why="$lines changed lines, $added new files"
   else tier=Light; why="$lines changed lines, no new files"; fi
   echo "$name: $tier ($why; $files files changed; ledger $ledger)"
-  size=$(git ls-files -- "$p" | grep -E "$EXTRE" | grep -viE "(^|/)(Pods|Carthage|Vendor|ThirdParty|External)/" | tr '\n' '\0' | xargs -0 cat 2>/dev/null | wc -l | tr -d ' ')
+  size=$(git ls-files -- $p | grep -E "$EXTRE" | grep -viE "(^|/)(Pods|Carthage|Vendor|ThirdParty|External)/" | tr '\n' '\0' | xargs -0 cat 2>/dev/null | wc -l | tr -d ' ')
   echo "$tier $size $lines" | awk '{t=$1; s=$2/12000; if(t=="Light") s=$3/300; if(s<0.3)s=0.3; if(s>3){s=3; split_note=1}
     k=(t=="Light"?150:(t=="Standard"?400:800))*s; h=(t=="Light"?4:(t=="Standard"?8:12))*(0.5+s/2)
     printf "  estimate: ~%dk tokens (front-tier model ~%dk: judging, verifying, fixing; Sonnet ~%dk: reviews, matrix, tests; Haiku ~%dk: logs) · ~%.0f h wall clock, about a third of it unattended machine/device runs · module %d source lines\n", k, k*0.35, k*0.55, k*0.10, h, $2
     if(split_note) print "  note: too large for one run; split it into module lines in the settings file and run each module at its own tier"}'
   echo "$stat" | awk 'NF{print $3}' | while read -r f; do for r in $RISKS; do case $f in "$r"*) echo "  risk: $f";; esac; done; done | sort -u | head -40
 }
+
+if [ -n "$SCOPE" ]; then
+  [ -f "$SCOPE" ] || { echo "No test brief at $SCOPE: create it from the skill's templates/SCOPE.md."; exit 2; }
+  SC=$(awk '/^```qa-proof-scope/{f=1;next} /^```/{f=0} f' "$SCOPE")
+  sget() { echo "$SC" | awk -v k="$1" '$1==k{$1="";sub(/^ /,"");print;exit}'; }
+  T=$(sget target); T=${T:-$(basename "$(dirname "$SCOPE")")}
+  PS=$(echo "$SC" | awk '$1=="path"&&$2!=""{printf "%s ", $2}')
+  # ledger: the brief's own line, else the ledger of the settings module holding its first path (its harness status counts)
+  L=$(sget ledger); P1=${PS%% *}
+  [ -z "$L" ] && L=$(echo "$CFG" | awk -v p="$P1" '$1=="module" && p!="" && index(p,$3)==1{print $4; exit}')
+  L=${L:-$(dirname "$SCOPE")/LEDGER.md}
+  EX=$(echo "$SC" | awk '$1=="exclude"&&$2!=""{printf ":(exclude)%s ", $2}')
+  [ -z "$PS" ] && { echo "$SCOPE has no path lines: anchor the requirements first (SKILL.md step 1.3)."; exit 2; }
+  assess "$T" "$PS$EX" "$L" || echo "$T: no source changes since $BASE in the brief's paths"
+  OV=$(sget tier); [ -n "$OV" ] && echo "  tier override in the brief: $OV (use it; the line above is the size check)"
+  # changed source files in the brief's modules that no brief path covers (step 1.4: ask or add a requirement)
+  MP=$(echo "$CFG" | awk '$1=="module"{print $3}' | while read -r m; do for q in $PS; do case $q in ("$m"*) echo "$m";; esac; done; done | sort -u | tr '\n' ' ')
+  if [ -n "$MP" ]; then
+    git diff --name-only "$BASE" -- $MP $EX | grep -E "$EXTRE" | while read -r f; do
+      hit=0; for q in $PS; do case $f in "$q"*) hit=1;; esac; done; [ $hit -eq 0 ] && echo "  unanchored change: $f"
+    done | head -20
+  fi
+  exit 0
+fi
 
 MODS=$(echo "$CFG" | awk '$1=="module"{print $2, $3, $4}')
 if [ -n "$ONLY" ]; then

@@ -3,7 +3,7 @@
 `ios_discover.sh` prints `capability_packs`. Each pack below says what to learn (specs), what goes wrong (risks, fed to the S6 lenses), what a machine can check (by layer), and the human residue (what only a person can judge, with why). Use only the packs the app has. Read only their sections.
 
 How to use a pack:
-1. **Specs:** turn "Learn" into matrix rows from the code first (types, screens, settings, strings). Ask the user only what the code can't answer, in one message, lettered, with a recommended default.
+1. **Specs:** turn "Learn" into requirements from the code first (types, screens, settings, strings): app-wide ones at intake, area-specific ones into the run's test brief. Ask the user only what the code can't answer (the pack's **Ask** line when it has one), in one message, lettered, with a recommended default.
 2. **Risks:** add the pack's risks to the named lens brief in S6.
 3. **Checks:** each check becomes a matrix row with its layer (unit / ui / device).
 4. **Human residue:** goes to the human checklist with its "why". Anything a machine could check never goes there.
@@ -95,7 +95,8 @@ How to use a pack:
 - **Human:** print on a real printer (hardware, optional 3 min).
 
 ## scanner-pdf (document scanning, OCR, PDF pages)
-- **Learn:** capture source (VisionKit document camera or AVCapture), edge detection and auto-capture, perspective correction and crop, filters, OCR and its languages, page limits, reorder/delete/rotate, PDF export (page size, compression, text layer, password), file storage and naming, import from Files/Photos, share and print. The intake's section D.
+- **Learn:** capture source (VisionKit document camera or AVCapture), edge detection and auto-capture, perspective correction and crop, filters, OCR and its languages, page limits, reorder/delete/rotate, PDF export (page size, compression, text layer, password), file storage and naming, import from Files/Photos, share and print.
+- **Ask:** capture source (VisionKit / custom AVCapture / photo import) and auto-capture; perspective and crop rules; filter list; OCR on or off, its languages, and whether text leaves the device; page limits and reorder/delete/rotate/append; PDF page size, compression, text layer, password, naming, storage (local / iCloud / cloud) and print; import sources; where sample documents for scan tests are.
 - **Risks:** memory — a 50–100 page batch of full-resolution images on the lowest device, peak during PDF export; data loss — pages lost when the app is killed mid-scan or mid-export, a half-written PDF replacing a good one; correctness — skewed or mirrored pages after perspective correction, rotation from EXIF, page count in the PDF not matching the scan count, OCR text in the wrong order; privacy — scanned documents or OCR text in logs, analytics, thumbnails cached outside the sandbox, or uploaded when the user expects on-device; state — scan interrupted by a call or the camera being taken by another app, deleting a page while exporting.
 - **Checks:** unit — perspective and crop math on fixture images (corner inputs, rotations), page-count round trip (scan N → PDF has N pages), file naming collisions; golden — rendered pages from the fixtures within tolerance; static — no document content in logging calls; ui — scan → reorder → export → share, delete during export refused or queued; device — peak memory exporting the largest batch the intake allows, a 20-minute soak of scan and export.
 - **Human:** real paper scans on the real phone in normal and poor light, at angles and with a finger over the page (the camera's behaviour is not a fixture); scan quality judged against the product owner's samples (taste); printed output on a real printer if printing is in scope (hardware, 3 min).

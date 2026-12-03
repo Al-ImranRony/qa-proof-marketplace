@@ -24,6 +24,21 @@ Four rules carry the whole design:
 4. **Prove the tests catch bugs.** Before a run is called done, ten bugs are planted in a scratch copy (one per risk
    area) and at least nine must be caught.
 
+### Tell it what to check
+
+Every run starts from a **test brief** (`docs/qa-proof/<target>/SCOPE.md`). Give it whatever you have: a few lines
+("check the HEIF export after the colour fix"), spec or PRD files, release notes, a PR number, a ticket or doc link,
+screenshots or Figma frames, a crash report, or just a module name. The skill then:
+
+1. Turns it into numbered requirements (`R-1`, `R-2`…), each with a one-line pass/fail check, a source and a priority
+   (P0 blocker, P1 must, P2 should).
+2. Finds each requirement in the code. Those files, not the whole module, become the run's scope.
+3. Compares that scope with the diff since the last release, and asks about any changed file nothing in the brief covers.
+4. Asks you the open questions in one message (each with a recommended default), and plays the plan back: what it will
+   check, how deep, what it won't, and what people will still do by hand.
+5. Starts only after your "go". Every later stage reads its scope from the brief, and the exit check passes only when
+   every requirement is covered by a test or on the human checklist.
+
 ### Stages
 
 | | Stage | What happens |
@@ -44,7 +59,8 @@ the exit check.
 
 ### Tiers: pay for the size of the change
 
-`pick_tier.sh <last-release-tag>` reads the diff and prints a tier per changed module, the risk files touched, and an
+`pick_tier.sh <last-release-tag>` reads the diff and prints a tier per changed module (or, with `--scope SCOPE.md`,
+for the brief's files only), the risk files touched, and an
 estimate of tokens and hours, before anything starts.
 
 | Tier | When | Target (module of ~12k lines) |
@@ -79,7 +95,7 @@ No UI test target? It offers to create one, and waits for your OK before it edit
 
 ## Install
 
-Needs Claude Code and Xcode on a Mac. The repo is private: you need read access to it and a signed-in GitHub CLI (`gh auth login`).
+Needs Claude Code and Xcode on a Mac. The repo is public; no sign-in is needed to install it.
 
 ```bash
 claude plugin marketplace add Al-ImranRony/qa-proof-marketplace
@@ -109,6 +125,8 @@ Then, in any iOS project:
 
 > QA the checkout module for release
 
+> QA-proof this PR against the spec in docs/specs/export.md: focus on HEIF and the paywall
+
 > What tier does the change since v5.9.8 need, and what will it cost?
 
 > Run the QA-proof exit check
@@ -122,13 +140,13 @@ qa-proof/skills/qa-proof/
   SKILL.md                         the pipeline, rules, tiers, waves
   references/stages.md             each stage in detail (read one at a time)
   references/review-lenses.md      the six reviewer briefs + the verifier
-  references/ios-capability-packs.md  21 packs: learn / risks / checks / human
+  references/ios-capability-packs.md  22 packs: learn / ask / risks / checks / human
   references/report.md             the plain-language PM report
   scripts/ios_discover.sh          finds the project setup and packs
   scripts/ios_test.sh              any scheme, sim or device, sanitizers, coverage, quiet output
-  scripts/pick_tier.sh             tier + estimate from a diff
+  scripts/pick_tier.sh             tier + estimate from a diff, or from a test brief's files
   scripts/quiet_run.sh             log to disk, counts on screen
-  templates/PROJECT.md, LEDGER.md
+  templates/PROJECT.md, INTAKE.md, SCOPE.md, LEDGER.md
 ```
 
 ## What it won't do

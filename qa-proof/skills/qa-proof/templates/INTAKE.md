@@ -15,20 +15,16 @@ then add the answerer and date. Items the repo already answers only need a point
 - B2. Languages, right-to-left support, dark mode: `<...>`.
 - B3. Lowest-memory device the app must run on, and its RAM: `<model, GB>`.
 
-## C. Specs (required: one of these)
+## C. Where specs live (required: one of these)
+App-wide only. What a single run must check goes in that run's test brief (`templates/SCOPE.md`).
 - C1. Spec documents, acceptance criteria or release notes (paths or links): `<...>`.
 - C2. If none exist: the 5–10 core flows in plain words, one line each (for example "scan 3 pages, reorder, export PDF, share"): `<...>`.
 - C3. Subjective features and who judges them (for example "scan quality: product owner"): `<...>`.
 
-## D. Scanner and PDF features (required if the app scans, reads or writes PDFs)
-- D1. Capture: VisionKit document camera, custom AVCapture, or photo import. Auto-capture and edge detection: `<yes/no, how>`.
-- D2. Perspective correction and cropping: `<rules, corner handling>`.
-- D3. Filters (colour, grey, black and white, enhance): `<list>`.
-- D4. OCR: on or off, languages, and whether text is sent off the device: `<...>`.
-- D5. Page handling: maximum pages per document, reorder, delete, rotate, add to an existing document: `<limits>`.
-- D6. PDF output: page size, image compression, text layer, password protection, file naming, storage (local / iCloud / cloud sync), sharing and printing: `<...>`.
-- D7. Import sources: Files, Photos, other apps: `<...>`.
-- D8. Sample documents for scan tests (real paper or printed samples, and their location): `<...>`.
+## D. Feature questions from the capability packs (required for each pack discovery printed)
+Built at intake: for each pack, its **Ask** line in `references/ios-capability-packs.md` (or, without one, its **Learn**
+items), minus what the code already shows. One lettered item each, with a recommended default.
+- D1. `<pack>`: `<question>`: `<answer>`
 
 ## E. Money, privacy and compliance (required)
 - E1. Free and premium split, paywall trigger points, StoreKit product ids or the config file: `<...>`.
