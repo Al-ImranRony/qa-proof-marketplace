@@ -15,6 +15,7 @@ CFG=$(awk '/^```qa-proof/{f=1;next} /^```/{f=0} f' "$AD")
 get() { echo "$CFG" | awk -v k="$1" '$1==k{$1="";sub(/^ /,"");print;exit}'; }
 LIGHT=$(get light_max_lines); LIGHT=${LIGHT:-300}
 FULL=$(get full_min_lines); FULL=${FULL:-3000}
+MAXM=$(get max_minutes)
 EXT=$(get source_ext); EXT=${EXT:-swift m h}
 EXTRE="\\.($(echo $EXT | tr ' ' '|'))\$"
 RISKS=$(echo "$CFG" | awk '$1=="risk"{print $2}')
@@ -34,9 +35,10 @@ assess() { # name path ledger
   else tier=Light; why="$lines changed lines, no new files"; fi
   echo "$name: $tier ($why; $files files changed; ledger $ledger)"
   size=$(git ls-files -- $p | grep -E "$EXTRE" | grep -viE "(^|/)(Pods|Carthage|Vendor|ThirdParty|External)/" | tr '\n' '\0' | xargs -0 cat 2>/dev/null | wc -l | tr -d ' ')
-  echo "$tier $size $lines" | awk '{t=$1; s=$2/12000; if(t=="Light") s=$3/300; if(s<0.3)s=0.3; if(s>3){s=3; split_note=1}
+  echo "$tier $size $lines ${MAXM:-0}" | awk '{t=$1; s=$2/12000; if(t=="Light") s=$3/300; if(s<0.3)s=0.3; if(s>3){s=3; split_note=1}
     k=(t=="Light"?150:(t=="Standard"?400:800))*s; h=(t=="Light"?4:(t=="Standard"?8:12))*(0.5+s/2)
     printf "  estimate: ~%dk tokens (front-tier model ~%dk: judging, verifying, fixing; Sonnet ~%dk: reviews, matrix, tests; Haiku ~%dk: logs) · ~%.0f h wall clock, about a third of it unattended machine/device runs · module %d source lines\n", k, k*0.35, k*0.55, k*0.10, h, $2
+    printf "  budget: pause and ask at ~%dk tokens (1.25x) · test-run cap %d min (QA_MAX_MINUTES / --max-minutes) · monkey %d min · soak %d min\n", k*1.25, ((t=="Light"?15:(t=="Standard"?30:60))>$4?(t=="Light"?15:(t=="Standard"?30:60)):$4), (t=="Light"?5:(t=="Standard"?15:30)), (t=="Light"?0:(t=="Standard"?10:20))
     if(split_note) print "  note: too large for one run; split it into module lines in the settings file and run each module at its own tier"}'
   echo "$stat" | awk 'NF{print $3}' | while read -r f; do for r in $RISKS; do case $f in "$r"*) echo "  risk: $f";; esac; done; done | sort -u | head -40
 }

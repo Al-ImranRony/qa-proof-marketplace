@@ -13,6 +13,7 @@ risk src/example/capture/
 lenses privacy memory concurrency state money compliance
 light_max_lines 300
 full_min_lines 3000
+# max_minutes <n>  raise every tier's test-run cap for slow suites (optional)
 source_ext swift m mm h
 # iOS (from ios_discover.sh; values may contain spaces)
 ios_container MyApp.xcworkspace

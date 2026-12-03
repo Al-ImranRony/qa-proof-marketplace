@@ -2,13 +2,15 @@
 
 **A Claude Code skill that takes an iOS module, feature or release from code freeze to release-ready, doing most of a manual QA pass by machine.**
 
-You say *"QA the camera module"* or *"make 6.0 release-ready"*. QA-Proof freezes a commit, runs your tests under the
-sanitizers, writes the tests your specs need but your suite lacks, drives the app in the simulator and on a real phone,
+It works on any module, feature or release of any iOS app: a checkout flow, a PDF scanner, onboarding, a video exporter,
+a whole version. You say *"QA the checkout module"*, *"check this PR against the spec"* or *"make 6.0 release-ready"*,
+and give it whatever specs you have. QA-Proof turns them into a test brief you confirm, freezes a commit, runs your
+tests under the sanitizers, writes the tests your specs need but your suite lacks, drives the app in the simulator and on a real phone,
 sends focused reviewers through the risky files, fixes what it finds test-first, and then proves the tests work by
 planting bugs and checking they get caught. What's left for people is a short checklist, with the reason each item
 needs a human.
 
-In the pilot it found **23 issues in a module that already had 799 passing tests**, 9 of them major. Among them were 5
+In the pilot, a camera module in a photo app, it found **23 issues in a module that already had 799 passing tests**, 9 of them major. Among them were 5
 privacy holes, where a face could go uncovered, and 6 memory spikes of up to 789 MB on a 4 GB phone, which got the
 app killed. All 23 are closed: fixed, decided by the product owner, or no longer reproducible.
 
@@ -68,6 +70,12 @@ estimate of tokens and hours, before anything starts.
 | Light | Fixes only: ≤300 changed lines, no new files | ~½ day, ~150k tokens |
 | Standard | A new feature in a module whose harness is already validated | ~1 day, ~400k tokens |
 | Full | A new module, >3,000 changed lines, or no validated harness yet | ~1.5 days, ~800k tokens |
+
+**Budgets and caps keep it inside the estimate on any app.** Each tier caps every test run (15 / 30 / 60 min), the
+monkey run (5 / 15 / 30 min) and the device soak (none / 10 / 20 min), and scales the sanitizer passes. A run that hits
+its cap stops, reports what finished, and splits the rest. Every stage gets a share of the estimate in the ledger; at
+1.25× the skill pauses and offers the cheapest way on (narrow to P0, drop a lens, hand rows to people, or continue). A
+Light run with a precise request writes its brief without a subagent (≤10k tokens).
 
 These targets are estimates from the pilot, not yet measured across many runs. The skill records actual hours and
 tokens next to the estimate in the ledger, so the figures sharpen with use.

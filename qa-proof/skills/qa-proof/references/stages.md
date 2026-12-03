@@ -1,13 +1,13 @@
 # Stages
 
-Each stage: what it does, its inputs, how, what it writes, when it is done, its budget. `ADAPTER` = the project's settings file; `LEDGER` = the target's ledger; `BRIEF` = the run's test brief (`SCOPE.md` beside the LEDGER). Budgets are pilot estimates for a medium module (~80 files, ~12k lines); scale with size.
+Each stage: what it does, its inputs, how, what it writes, when it is done, its budget. `ADAPTER` = the project's settings file; `LEDGER` = the target's ledger; `BRIEF` = the run's test brief (`SCOPE.md` beside the LEDGER). Budgets are pilot estimates for a medium module (~80 files, ~12k lines); scale with size. The run's real budget per stage and the per-tier caps come from SKILL.md section 2 (budget guard); every test command carries the tier's `--max-minutes`.
 
 ## S0 Freeze (≈5k)
 - **Do:** confirm the gates: the platform is macOS (0a), INTAKE.md has every required answer (0c), and the BRIEF is confirmed (section 7 names who and when). Missing → go back, never start without them. Record commit hash, branch, base ref, tier, date in LEDGER. Note any uncommitted work in the checkout that is not yours (never stash or reset it).
 - **Done:** LEDGER has a stage table with S0 = done.
 
 ## S1 Machine pass (≈20k tokens, machine time per ADAPTER)
-- **Do:** run ADAPTER `machine_pass`: the module's tests 3 times plain with coverage, then once each with the race/thread checker and the memory checker the stack has (TSan/ASan, `-race`, Valgrind, sanitizer builds…). Light tier: touched suites only.
+- **Do:** run ADAPTER `machine_pass` at the tier's passes (SKILL.md section 2): Light = touched suites once, failures rerun twice; Standard = the brief's suites twice with coverage plus Thread Sanitizer; Full = the module 3× with coverage, then Thread and Address Sanitizer. Each run capped; a `TIMEOUT` splits the remaining suites into the next batch.
 - **Read:** the summary file only (failures, sanitizer reports, counts, files under the coverage floor).
 - **Write:** a row per failure or report as a bug; flaky tests (pass on rerun) as `F-` rows.
 - **Done:** 0 failures over 3 runs, 0 sanitizer reports, or each one is a ledger row.
@@ -24,12 +24,12 @@ Each stage: what it does, its inputs, how, what it writes, when it is done, its 
 - **Done:** gap rows are covered, or marked human/device with a reason.
 
 ## S4 UI run (≈200k first time, ≈15k per later run)
-- **Do:** scripted flows over the BRIEF's screens and conditions (devices, languages, account states), a seeded monkey (random taps) run, and the platform's accessibility audit. Reuse the existing harness; add flows only for new screens.
+- **Do:** scripted flows over the BRIEF's screens and conditions (devices, languages, account states), a seeded monkey (random taps) run for the tier's minutes, and the platform's accessibility audit. Reuse the existing harness; add flows only for new screens.
 - **Read:** failures, crash/hang markers and counts only; screenshots as contact sheets, single screens only where a check failed.
 - **Done:** flows green, monkey 0 crashes, audit issues filed.
 
 ## S5 Device run (≈100k, needs the ADAPTER device)
-- **Do:** run ADAPTER device tests on the real device, under the BRIEF's conditions: privacy/leak checks, peak memory per mode, a soak (20 min), interruptions (lock, call, background, low power, storage full). Light: smoke (one shot per mode + peak memory).
+- **Do:** run ADAPTER device tests on the real device, under the BRIEF's conditions: privacy/leak checks, peak memory per mode, a soak for the tier's minutes, interruptions (lock, call, background, low power, storage full). Light: smoke (one shot per mode + peak memory).
 - **Crash with no log:** pull the device's system crash logs (`devicectl device copy from --domain-type systemCrashLogs` on iOS) before guessing; memory kills often leave only a jetsam report.
 - **Done:** 0 leaks, peaks under the ADAPTER memory limit, soak with no crash/hang.
 

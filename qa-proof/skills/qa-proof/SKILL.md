@@ -39,11 +39,23 @@ The brief says exactly which behaviours and code areas this run covers, so every
 5. **Ask once.** One message: the open questions (≤8, lettered, a recommended default each), then a **playback**: 3–6 lines of what will be checked (requirement count by priority), how deep (tier and estimate from `pick_tier.sh <base> --scope <SCOPE.md>`), what is out of scope, what people will still do by hand. A precise request (named behaviours, a PR, a bug to reproduce) may have no questions: show the playback only.
 6. **Wait for a "go".** No S0 before it. Record who confirmed and when. A later scope change goes in "Changes after confirmation" with the stages it reruns.
 
+**Fast path (Light, precise request).** When `pick_tier.sh <base> <path>` says Light and the user named what to check (behaviours, a bug to reproduce, a PR with a clear description): no subagent. Write the R-rows yourself from the request, take the anchors from the diff's own files, skip step 4 unless the diff has files the request doesn't explain, and send a 2-line playback. Target: the brief costs ≤10k tokens.
+
 How the brief steers the run: `pick_tier.sh --scope` sizes the tier on the brief's paths only; S2 starts from the R-rows (they are the matrix's first rows, P0 first); S3 writes P0/P1 gaps first; S6 reviewers get the brief's paths ∩ risk paths and its `focus` lenses first; S4/S5 flows follow the brief's conditions; the human checklist takes only items for the brief's areas; S8 passes only when every R-row is covered or human; the report answers each R-row pass/fail/human.
 
 ## 2. Pick the tier, get the estimate
 
-Run `scripts/pick_tier.sh <base-ref> --scope docs/qa-proof/<target>/SCOPE.md` (or `<base-ref> [module-path]` before a brief exists). Base ref = last release tag or the ledger's `release-ready at`. It prints, per changed module: tier, why, risk files touched, and an **estimate** of tokens per model and hours. Show the estimate to the user before starting a Standard or Full run.
+Run `scripts/pick_tier.sh <base-ref> --scope docs/qa-proof/<target>/SCOPE.md` (or `<base-ref> [module-path]` before a brief exists). Base ref = last release tag or the ledger's `release-ready at`. It prints, per changed module: tier, why, risk files touched, and an **estimate** of tokens per model and hours. Show the estimate to the user before starting a Standard or Full run. It also prints the **budget line**: the pause point and the per-tier caps below.
+
+| Tier | Test-run cap (`--max-minutes`, `QA_MAX_MINUTES`) | S1 passes | Monkey (S4) | Soak (S5) |
+|---|---|---|---|---|
+| Light | 15 min | touched suites once; failures rerun twice (flake check); a sanitizer only if a touched file is on a concurrency/memory risk path | 5 min | none (smoke) |
+| Standard | 30 min | brief's suites twice with coverage, Thread Sanitizer once; Address Sanitizer only if `memory` is a focus lens | 15 min | 10 min |
+| Full | 60 min | module suite 3× with coverage, then Thread and Address Sanitizer | 30 min | 20 min |
+
+The settings file may raise a cap (`max_minutes`, exit numbers); a brief's `tier` override takes that tier's caps. A run that hits its cap prints `TIMEOUT` and exits 124: record what finished, split the rest by suite into the next batch, and never rerun the same command uncapped.
+
+**Budget guard.** Before each stage, write its budget in the ledger's stage table: its share of the run estimate (S6 30 %, S2+S3 30 %, S4 15 %, S7 15 %, S0/S1/S5/S8 and the brief 10 %; drop a stage the tier skips and share its part out). After each stage, write what it spent: the subagents' reported tokens plus your own turns, rounded up. **Pause and ask** the user when a stage reaches 1.25× its budget or the run reaches 1.25× its estimate: say what is spent, what is left, and the cheapest options (narrow the brief to P0, drop a lens, move a stage's remaining rows to the human checklist with their reason, or continue). Never pause mid-test-run; pause between batches. Actuals beside the estimate are how later estimates get better.
 
 | Tier | When | Stages | Target (medium module, ~12k lines) |
 |---|---|---|---|
@@ -91,6 +103,7 @@ Stage details: `references/stages.md` (read only the current stage's section). T
 8. Device rules from the settings file are absolute (which device, unlocked only, never tap permission prompts, restarts are the user's call).
 9. Shared references (goldens, snapshots) change only with the user's OK.
 10. **Human residue only:** an item joins the human checklist only if it needs taste, a real person or place, a real account/payment/system UI, or hardware the run lacks. Write the reason beside it. Everything else gets a test.
+11. **Budgets and caps hold:** every test run carries its tier's cap; every stage has a budget row; at 1.25× pause and ask (see 2).
 
 ## 5. Finish
 
