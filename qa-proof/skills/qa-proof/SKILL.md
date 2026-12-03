@@ -21,7 +21,7 @@ Look for the project's settings file: `qa-proof.md` at the repo root, then `docs
 - **Found:** read it. Its rules beat this skill's defaults.
 - **Missing (first run in a project):**
   1. Run `scripts/ios_discover.sh --devices`. It finds Xcode, the workspace/project, package tooling, schemes, targets, test bundles, test plans, StoreKit configs, OS range, extensions, usage descriptions, background modes, entitlements, imports, and the **capability packs** the app uses.
-  2. Copy `templates/PROJECT.md` to `docs/qa-proof/PROJECT.md` and fill it from that output and the repo (README, CLAUDE.md/AGENTS.md). Map modules to folders.
+  2. Copy `templates/PROJECT.md` to `docs/qa-proof/PROJECT.md` and fill it from that output and the repo (README, CLAUDE.md/AGENTS.md). Map modules to folders. Discovery guesses packs from imports and names: confirm the `packs` line in the intake (add one it missed, such as `teleprompter` in an app that never says "prompter" in code; drop a false one), since a pack decides which questions, risks and checks the run pays for.
   3. No test target? S3 creates one (needs the user's OK to edit the project). No UI test target? Same for S4.
 
 ## 0c. Project intake (once per app)
