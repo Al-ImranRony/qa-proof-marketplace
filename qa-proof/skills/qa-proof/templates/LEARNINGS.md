@@ -12,7 +12,7 @@ escape that proved it. A rule that cut coverage names who agreed to it.
 | L-1 | | | | | |
 
 ## Proposals for the skill
-Lessons that would help any app, not just this one. Sent upstream only when the user asks (a PR to the skill's repo).
+Lessons that would help any app, not just this one. The skill's repo is **public**: write each one generic (no names, paths, code, numbers or ids from this project), and send it only when the user asks and has approved the exact text.
 - `<date>`: `<lesson>` — evidence `<run, bug>` — status `<open / sent PR / merged / declined>`
 
 ## Retired rules

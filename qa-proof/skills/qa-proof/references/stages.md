@@ -30,7 +30,7 @@ Each stage: what it does, its inputs, how, what it writes, when it is done, its 
 
 ## S5 Device run (≈100k, needs the ADAPTER device)
 - **Do:** run ADAPTER device tests on the real device, under the BRIEF's conditions: privacy/leak checks, peak memory per mode, a soak for the tier's minutes, interruptions (lock, call, background, low power, storage full). Light: smoke (one shot per mode + peak memory).
-- **Crash with no log:** pull the device's system crash logs (`devicectl device copy from --domain-type systemCrashLogs` on iOS) before guessing; memory kills often leave only a jetsam report.
+- **Crash with no log:** pull the device's system crash logs into `docs/qa-proof/logs/` (local only: they can hold personal data) (`devicectl device copy from --domain-type systemCrashLogs` on iOS) before guessing; memory kills often leave only a jetsam report.
 - **Done:** 0 leaks, peaks under the ADAPTER memory limit, soak with no crash/hang.
 
 ## S6 Risk review (≈100–400k; the most bugs per token)

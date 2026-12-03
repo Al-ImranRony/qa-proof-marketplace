@@ -1,7 +1,7 @@
 {
   "name": "qa-proof",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Takes an iOS module, feature or release from code freeze to release-ready by machine, leaving people a short checklist",
   "author": { "name": "Rony" },
-  "license": "MIT"
+  "license": "SEE LICENSE IN LICENSE"
 }

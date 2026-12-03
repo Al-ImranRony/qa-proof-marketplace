@@ -2,7 +2,7 @@
 # Run a command with its full log on disk; print only failure lines and the result: quiet_run.sh <name> -- <command...>
 # Env: QA_MAX_MINUTES (stop after N minutes, print TIMEOUT, exit 124), QA_LOG_DIR (default docs/qa-proof/logs), QA_FAIL_RE, QA_IGNORE_RE, QA_COUNT_RE, QA_MAX (lines, default 40).
 NAME=${1:?usage: quiet_run.sh <name> -- <command...>}; shift; [ "${1:-}" = "--" ] && shift
-DIR=${QA_LOG_DIR:-docs/qa-proof/logs}; mkdir -p "$DIR"; LOG="$DIR/$NAME.log"
+DIR=${QA_LOG_DIR:-docs/qa-proof/logs}; mkdir -p "$DIR"; [ -f "$DIR/.gitignore" ] || printf "*\n" > "$DIR/.gitignore"; LOG="$DIR/$NAME.log"  # logs can hold private data: never committable
 FAIL=${QA_FAIL_RE:-'error:|[Ff]ailed|FAIL|panic:|Fatal|Exception|Sanitizer|crashed|Traceback'}
 COUNT=${QA_COUNT_RE:-'Executed [0-9]+ tests|[0-9]+ (passed|failed)|Tests: |tests? (run|ran)'}
 MAXMIN=${QA_MAX_MINUTES:-0}; TO="$DIR/.$NAME.timeout"; rm -f "$TO"

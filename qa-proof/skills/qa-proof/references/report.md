@@ -1,6 +1,6 @@
 # PM report
 
-Built from the ledger only. Plain words, no file names or code terms. As a shared document when the session has a document tool (a Claude Docs doc, otherwise a Markdown file in `docs/qa-proof/`).
+Built from the ledger only. Plain words, no file names or code terms. As a document when the session has a document tool (a Claude Docs doc, otherwise a Markdown file in `docs/qa-proof/`). It is private to the user: never publish it, share it publicly or post it anywhere unless the user names the place. No secrets, customer data or real people's images in it.
 
 Sections, in order:
 1. **Lead (2–3 sentences):** passed or not, on what date; issues found, fixed, open; what is left for people and how long it takes.

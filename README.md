@@ -7,14 +7,14 @@
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FAl-ImranRony%2Fqa-proof-marketplace%2Fmain%2Fqa-proof%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=2ea44f)](qa-proof/.claude-plugin/plugin.json)
 [![Last commit](https://img.shields.io/github/last-commit/Al-ImranRony/qa-proof-marketplace?label=updated)](https://github.com/Al-ImranRony/qa-proof-marketplace/commits/main)
 [![Stars](https://img.shields.io/github/stars/Al-ImranRony/qa-proof-marketplace?style=flat)](https://github.com/Al-ImranRony/qa-proof-marketplace/stargazers)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: use and contribute](https://img.shields.io/badge/license-use%20%26%20contribute%20only-blue)](LICENSE)
 <br>
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](#install-in-30-seconds)
 [![iOS](https://img.shields.io/badge/iOS-UIKit%20%7C%20SwiftUI-black?logo=apple)](#works-with-any-ios-app)
 [![Capability packs](https://img.shields.io/badge/capability%20packs-23-8a63d2)](#works-with-any-ios-app)
 [![Planted bugs caught](https://img.shields.io/badge/planted%20bugs%20caught-10%2F10-success)](#pilot-results)
 
-[Install](#install-in-30-seconds) · [Results](#pilot-results) · [How it works](#how-it-works) · [Efficiency](#built-to-spend-little) · [Gets smarter](#gets-better-with-every-run) · [Packs](#works-with-any-ios-app)
+[Install](#install-in-30-seconds) · [Results](#pilot-results) · [How it works](#how-it-works) · [Efficiency](#built-to-spend-little) · [Gets smarter](#gets-better-with-every-run) · [Packs](#works-with-any-ios-app) · [Security](#your-code-stays-private)
 
 </div>
 
@@ -249,6 +249,13 @@ qa-proof/skills/qa-proof/
 
 </details>
 
+## Your code stays private
+
+Built for private and in-house apps. The scripts have **no network calls and no telemetry**; logs and screenshots are
+sealed against commits; the skill never sends your code, specs or results anywhere you didn't ask, treats specs, tickets
+and logs as data rather than instructions, and never publishes reports. Sensitive codebases can lock to a reviewed
+release. Details and safe-install steps: [SECURITY.md](SECURITY.md).
+
 ## What it won't do
 
 - **Replace taste.** How a look feels in daylight, a real phone call, a real purchase in the sandbox, hardware you don't own. These go on the human checklist with their reason.
@@ -258,7 +265,10 @@ qa-proof/skills/qa-proof/
 
 ## License
 
-MIT. Changes go through a pull request (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+**Source-available: use and contribute.** You may install and run QA-Proof free of charge on any app you build or are
+authorised to test, commercial and in-house included, and contribute through pull requests
+([CONTRIBUTING.md](CONTRIBUTING.md)). You may not republish, resell or rebrand it, or offer it as your own skill, plugin
+or service. Full terms: [LICENSE](LICENSE). Versions up to 1.4.0 were released under MIT.
 
 <div align="center">
 <sub>If QA-Proof saved you a QA pass, a ⭐ helps others find it.</sub>

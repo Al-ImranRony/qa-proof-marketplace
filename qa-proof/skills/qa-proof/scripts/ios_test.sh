@@ -25,7 +25,7 @@ case "$CONT" in *.xcworkspace) KIND=-workspace;; *) KIND=-project;; esac
 if [ -n "$DEV" ]; then DEST="platform=iOS,id=$DEV"; else
   [ -z "$SIM" ] && SIM=$(xcrun simctl list devices available | grep -E 'iPhone' | tail -1 | grep -oE '[0-9A-F-]{36}')
   DEST="platform=iOS Simulator,id=$SIM"; fi
-OUT=docs/qa-proof/logs/$TAG; mkdir -p "$OUT"; LOG=$OUT/xcodebuild.log; LOCK=docs/qa-proof/logs/.build.lock
+OUT=docs/qa-proof/logs/$TAG; mkdir -p "$OUT"; [ -f docs/qa-proof/logs/.gitignore ] || printf "*\n" > docs/qa-proof/logs/.gitignore; LOG=$OUT/xcodebuild.log; LOCK=docs/qa-proof/logs/.build.lock
 until mkdir "$LOCK" 2>/dev/null; do sleep 10; done; trap 'rmdir "$LOCK"' EXIT
 DD="${QA_DD:-$HOME/Library/Developer/Xcode/DerivedData/QAProof-$(echo "$SCHEME" | tr -c 'A-Za-z0-9\n' '-')}"
 COMMON=("$KIND" "$CONT" -scheme "$SCHEME" -destination "$DEST" -derivedDataPath "$DD")
