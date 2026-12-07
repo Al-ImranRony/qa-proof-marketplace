@@ -57,6 +57,26 @@ Measured on a real, shipping module (the camera of a photo app) that already had
 
 </details>
 
+### Second project: a camera teleprompter app
+
+Run by another developer on his own app (camera, picture-in-picture, export, scripts, captions and teleprompter
+settings), 3 December 2026.
+
+<table>
+<tr>
+<td align="center"><h2>10 / 10</h2>planted bugs caught</td>
+<td align="center"><h2>0</h2>crashes in 30 min of<br>random tapping</td>
+<td align="center"><h2>0</h2>crashes or memory kills<br>in a 10-min recording soak<br><sub>~80 takes on an iPhone SE, 3 GB</sub></td>
+<td align="center"><h2>~1.8M</h2>tokens for the whole run</td>
+</tr>
+<tr>
+<td align="center"><h2>55 / 55</h2>automated tests pass<br>on a real phone</td>
+<td align="center"><h2>114</h2>automated tests now<br><sub>90 unit and device · 24 UI</sub></td>
+<td align="center"><h2>46</h2>damaged Word files imported<br>with no crash or hang</td>
+<td align="center"><h2>~37 min</h2>of human checks left<br><sub>9 checks, each with its reason</sub></td>
+</tr>
+</table>
+
 ## Install in 30 seconds
 
 Needs Claude Code and Xcode on a Mac. The repo is public, so no sign-in is needed.
