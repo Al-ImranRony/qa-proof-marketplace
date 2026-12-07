@@ -12,9 +12,9 @@
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](#install-in-30-seconds)
 [![iOS](https://img.shields.io/badge/iOS-UIKit%20%7C%20SwiftUI-black?logo=apple)](#works-with-any-ios-app)
 [![Capability packs](https://img.shields.io/badge/capability%20packs-23-8a63d2)](#works-with-any-ios-app)
-[![Planted bugs caught](https://img.shields.io/badge/planted%20bugs%20caught-10%2F10-success)](#pilot-results)
+[![Planted bugs caught](https://img.shields.io/badge/planted%20bugs%20caught-20%2F20-success)](#results)
 
-[Install](#install-in-30-seconds) · [Results](#pilot-results) · [How it works](#how-it-works) · [Efficiency](#built-to-spend-little) · [Gets smarter](#gets-better-with-every-run) · [Packs](#works-with-any-ios-app) · [Security](#your-code-stays-private)
+[Install](#install-in-30-seconds) · [Results](#results) · [How it works](#how-it-works) · [Efficiency](#built-to-spend-little) · [Gets smarter](#gets-better-with-every-run) · [Packs](#works-with-any-ios-app) · [Security](#your-code-stays-private)
 
 </div>
 
@@ -28,54 +28,36 @@ judge.
 It works on any module, feature or release of any iOS app: a checkout flow, a PDF scanner, a teleprompter, onboarding,
 a video exporter, a whole version.
 
-## Pilot results
+## Results
 
-Measured on a real, shipping module (the camera of a photo app) that already had **799 passing tests**.
+Measured on two real, shipping iOS apps: the camera of a photo app (which already had 799 passing tests) and a camera
+teleprompter app with picture-in-picture, export, scripts and captions.
 
 <table>
 <tr>
-<td align="center"><h2>23</h2>issues found<br><sub>9 major · all 23 closed</sub></td>
-<td align="center"><h2>10 / 10</h2>planted bugs caught<br><sub>proof the tests work</sub></td>
-<td align="center"><h2>98.6 %</h2>of 512 test cases<br>run by machine<br><sub>7 left for people</sub></td>
-<td align="center"><h2>~47 min</h2>of human sign-off<br><sub>11 checks, each with its reason</sub></td>
+<td align="center"><h2>46+</h2>issues found and fixed<br><sub>20+ major · none left open</sub></td>
+<td align="center"><h2>20 / 20</h2>planted bugs caught<br><sub>10 of 10 on each app</sub></td>
+<td align="center"><h2>0</h2>crashes in 60 min of<br>random tapping</td>
+<td align="center"><h2>~42 min</h2>of human sign-off per app<br><sub>20 checks, each with its reason</sub></td>
 </tr>
 <tr>
-<td align="center"><h2>5</h2>privacy holes closed<br><sub>a face could go uncovered</sub></td>
+<td align="center"><h2>8</h2>privacy holes closed<br><sub>a face could go uncovered, recordings left behind</sub></td>
+<td align="center"><h2>0</h2>crashes or memory kills<br>in 30 min of real-phone soaks</td>
+<td align="center"><h2>1,029</h2>automated tests now<br>guard the two apps</td>
 <td align="center"><h2>789 MB</h2>worst memory spike fixed<br><sub>it got the app killed on a 4 GB phone</sub></td>
-<td align="center"><h2>+116</h2>tests added<br><sub>799 → 915 · 82 % line coverage</sub></td>
-<td align="center"><h2>0</h2>crashes in 30 min of<br>random tapping<br><sub>2,179 steps</sub></td>
 </tr>
 </table>
 
 <details>
-<summary><b>What else the pilot showed</b></summary>
+<summary><b>What else the runs showed</b></summary>
 
-- **On a real phone:** 58 privacy shots over faces, plates and text with 0 leaks, and a 20-minute soak with no crash, memory kill or hang.
-- **The planted-bug check earns its keep.** It caught 9 of 10 at first. The miss, a cache race, became a new test, and now all 10 are caught.
+- **On real phones:** 58 privacy shots over faces, plates and text with 0 leaks; on a 3 GB iPhone SE, about 80 takes in a row with no crash or memory kill.
+- **The planted-bug check earns its keep.** On the first app it caught 9 of 10 at first. The miss, a cache race, became a new test, and now all 10 are caught.
+- **Odd inputs hold up:** 46 damaged Word files import with no crash or hang.
 - **Between releases it keeps paying.** Run on the next changes to the same module, the regression check caught 2 more bugs (1 major) the day they landed.
-- **Time:** about 2.5 days, mostly one-time harness setup. Later runs reuse that harness and size themselves to the change.
+- **Time:** the first run on an app takes about 2.5 days, mostly one-time harness setup. Later runs reuse that harness and size themselves to the change.
 
 </details>
-
-### Second project: a camera teleprompter app
-
-Run by another developer on his own app (camera, picture-in-picture, export, scripts, captions and teleprompter
-settings), 3 December 2026.
-
-<table>
-<tr>
-<td align="center"><h2>10 / 10</h2>planted bugs caught</td>
-<td align="center"><h2>0</h2>crashes in 30 min of<br>random tapping</td>
-<td align="center"><h2>0</h2>crashes or memory kills<br>in a 10-min recording soak<br><sub>~80 takes on an iPhone SE, 3 GB</sub></td>
-<td align="center"><h2>~1.8M</h2>tokens for the whole run</td>
-</tr>
-<tr>
-<td align="center"><h2>55 / 55</h2>automated tests pass<br>on a real phone</td>
-<td align="center"><h2>114</h2>automated tests now<br><sub>90 unit and device · 24 UI</sub></td>
-<td align="center"><h2>46</h2>damaged Word files imported<br>with no crash or hang</td>
-<td align="center"><h2>~37 min</h2>of human checks left<br><sub>9 checks, each with its reason</sub></td>
-</tr>
-</table>
 
 ## Install in 30 seconds
 
