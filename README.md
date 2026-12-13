@@ -12,7 +12,7 @@
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](#install-in-30-seconds)
 [![iOS](https://img.shields.io/badge/iOS-UIKit%20%7C%20SwiftUI-black?logo=apple)](#works-with-any-ios-app)
 [![Capability packs](https://img.shields.io/badge/capability%20packs-23-8a63d2)](#works-with-any-ios-app)
-[![Planted bugs caught](https://img.shields.io/badge/planted%20bugs%20caught-20%2F20-success)](#results)
+[![Planted bugs caught](https://img.shields.io/badge/planted%20bugs%20caught-30%2F30-success)](#results)
 
 [Install](#install-in-30-seconds) · [Results](#results) · [How it works](#how-it-works) · [Efficiency](#built-to-spend-little) · [Gets smarter](#gets-better-with-every-run) · [Packs](#works-with-any-ios-app) · [Security](#your-code-stays-private)
 
@@ -30,18 +30,19 @@ a video exporter, a whole version.
 
 ## Results
 
-Measured on two real, shipping iOS apps: the camera of a photo app (which already had 799 passing tests) and a camera
-teleprompter app with picture-in-picture, export, scripts and captions.
+Measured on two real, shipping iOS apps: a photo app, first its camera (which already had 799 passing tests) and then a
+whole release of it (camera, growth features, foldable iPhone support, iOS 26–27), and a camera teleprompter app with
+picture-in-picture, export, scripts and captions.
 
 <table>
 <tr>
-<td align="center"><h2>46+</h2>issues found and fixed<br><sub>20+ major · none left open</sub></td>
-<td align="center"><h2>20 / 20</h2>planted bugs caught<br><sub>10 of 10 on each app</sub></td>
-<td align="center"><h2>0</h2>crashes in 60 min of<br>random tapping</td>
+<td align="center"><h2>67+</h2>issues found and fixed<br><sub>27+ major · none left open</sub></td>
+<td align="center"><h2>30 / 30</h2>planted bugs caught<br><sub>10 of 10 on each run</sub></td>
+<td align="center"><h2>0</h2>crashes in 90 min of<br>random tapping</td>
 <td align="center"><h2>~42 min</h2>of human sign-off per app<br><sub>20 checks, each with its reason</sub></td>
 </tr>
 <tr>
-<td align="center"><h2>8</h2>privacy holes closed<br><sub>a face could go uncovered, recordings left behind</sub></td>
+<td align="center"><h2>9</h2>privacy holes closed<br><sub>a face could go uncovered, recordings left behind</sub></td>
 <td align="center"><h2>0</h2>crashes or memory kills<br>in 30 min of real-phone soaks</td>
 <td align="center"><h2>1,029</h2>automated tests now<br>guard the two apps</td>
 <td align="center"><h2>789 MB</h2>worst memory spike fixed<br><sub>it got the app killed on a 4 GB phone</sub></td>
@@ -55,6 +56,8 @@ teleprompter app with picture-in-picture, export, scripts and captions.
 - **The planted-bug check earns its keep.** On the first app it caught 9 of 10 at first. The miss, a cache race, became a new test, and now all 10 are caught.
 - **Odd inputs hold up:** 46 damaged Word files import with no crash or hang.
 - **Between releases it keeps paying.** Run on the next changes to the same module, the regression check caught 2 more bugs (1 major) the day they landed.
+- **A whole release, end to end:** on the photo app's next version (camera, growth features, a foldable iPhone, iOS 26–27) it found and fixed 21 issues, 7 major, caught all 10 planted bugs (9 at first; the miss became a new test) and had 0 crashes in 30 min of random tapping on the foldable. Changes made after that release-ready build were re-checked in a Light run: 376 tests twice, 0 failures, nothing new open.
+- **People's finds make the machine stronger.** Seven foldable layout bugs reached the person's device walk; each became a test, and a pose sweep of every screen in every fold position now runs before the walk.
 - **Time:** the first run on an app takes about 2.5 days, mostly one-time harness setup. Later runs reuse that harness and size themselves to the change.
 
 </details>
