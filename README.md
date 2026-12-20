@@ -235,6 +235,23 @@ It writes this into `docs/qa-proof/PROJECT.md` and asks you only what the code c
 with a recommended default for each question. No UI test target? It offers to create one and waits for your OK.
 
 <details>
+<summary><b>Optional: start every full test run as a first install</b></summary>
+
+Off by default. Create a dedicated simulator once (it prints its id), from the skill's folder:
+
+```bash
+python3 -I scripts/ios_sim.py ensure default
+```
+
+Then, in the config block of `docs/qa-proof/PROJECT.md`, set `ios_sim` to that id and add `fresh_start on`. Before each
+whole-target simulator run, `ios_test.sh` uninstalls the app and resets its permissions and the simulator's keychain.
+It only touches simulators whose name starts with `QAProof-`, never a device. Add `ios_bundle_id <id>` if the build holds
+more than one app. First-install permission prompts come back, so UI tests must handle them. It gives a clean start
+state; it has not been benchmarked, so no effect on results, time or cost is claimed.
+
+</details>
+
+<details>
 <summary><b>What's in the box</b></summary>
 
 ```
@@ -246,6 +263,7 @@ qa-proof/skills/qa-proof/
   references/report.md                the plain-language PM report
   scripts/ios_discover.sh             finds the project setup and packs
   scripts/ios_test.sh                 any scheme, sim or device, sanitizers, coverage, caps, quiet output
+  scripts/ios_sim.py                  dedicated QAProof- simulators, optional first-install reset
   scripts/pick_tier.sh                tier, estimate and budget from a diff or a test brief
   scripts/quiet_run.sh                log to disk, counts on screen, time cap
   scripts/learn.sh                    run memory: calibration, reviewer yield, escaped bugs

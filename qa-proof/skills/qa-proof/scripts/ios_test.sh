@@ -39,6 +39,9 @@ SEL=(); for s in "${ONLY[@]}"; do case "$s" in */*) SEL+=("-only-testing:$s");; 
 if [ $NOBUILD -eq 0 ] && ! xcodebuild "${COMMON[@]}" "${SAN[@]}" "${COV[@]}" $EXTRA build-for-testing > "$LOG" 2>&1; then
   echo "BUILD FAILED"; grep -E "error:" "$LOG" | sed -E "s|$PWD/||" | sort -u | head -30 | cut -c1-260; exit 1; fi
 [ $BUILDONLY -eq 1 ] && { echo "build ok · log $LOG"; exit 0; }
+# fresh_start on: whole-target runs on a QAProof simulator start as a first install (ios_sim.py reset)
+if [ -z "$DEV" ] && [ ${#ONLY[@]} -eq 0 ] && [ "$(get fresh_start)" = on ]; then BID=$(get ios_bundle_id)
+  python3 -I "$(dirname "$0")/ios_sim.py" reset "$SIM" --dd "$DD" ${BID:+--bundle "$BID"}; fi
 rm -rf "$OUT/result.xcresult"
 # wall-clock cap: a watchdog stops the test step and marks the run as timed out
 capped() { if [ "${MAXMIN:-0}" -le 0 ] 2>/dev/null; then "$@"; return $?; fi
