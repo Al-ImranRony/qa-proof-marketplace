@@ -1,70 +1,35 @@
 <div align="center">
 
-# QA-Proof
+<h1><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/hero-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/assets/hero-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-wide-dark.svg">
+  <img alt="QA-Proof. Code freeze in, release-ready iOS app out." src="docs/assets/hero-wide-light.svg" width="880">
+</picture></h1>
 
-**Code freeze to release-ready for any iOS app, with most of the manual QA pass done by machine.**
+**A Claude Code skill that does most of an iOS QA pass by machine, and leaves you a short list of what only a person can judge.**
 
-[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FAl-ImranRony%2Fqa-proof-marketplace%2Fmain%2Fqa-proof%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=2ea44f)](qa-proof/.claude-plugin/plugin.json)
-[![Last commit](https://img.shields.io/github/last-commit/Al-ImranRony/qa-proof-marketplace?label=updated)](https://github.com/Al-ImranRony/qa-proof-marketplace/commits/main)
-[![Stars](https://img.shields.io/github/stars/Al-ImranRony/qa-proof-marketplace?style=flat)](https://github.com/Al-ImranRony/qa-proof-marketplace/stargazers)
-[![License: use and contribute](https://img.shields.io/badge/license-use%20%26%20contribute%20only-blue)](LICENSE)
-<br>
-[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](#install-in-30-seconds)
-[![iOS](https://img.shields.io/badge/iOS-UIKit%20%7C%20SwiftUI-black?logo=apple)](#works-with-any-ios-app)
-[![Capability packs](https://img.shields.io/badge/capability%20packs-23-8a63d2)](#works-with-any-ios-app)
-[![Planted bugs caught](https://img.shields.io/badge/planted%20bugs%20caught-30%2F30-success)](#results)
+[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FAl-ImranRony%2Fqa-proof-marketplace%2Fmain%2Fqa-proof%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=2ea44f)](qa-proof/.claude-plugin/plugin.json) [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](#install-in-30-seconds) [![iOS](https://img.shields.io/badge/iOS-UIKit%20%7C%20SwiftUI-black?logo=apple)](#works-with-any-ios-app) [![License: use and contribute](https://img.shields.io/badge/license-use%20%26%20contribute%20only-blue)](LICENSE)
 
-[Install](#install-in-30-seconds) · [Results](#results) · [How it works](#how-it-works) · [Efficiency](#built-to-spend-little) · [Gets smarter](#gets-better-with-every-run) · [Packs](#works-with-any-ios-app) · [Security](#your-code-stays-private)
+[Install](#install-in-30-seconds) · [Results](#results) · [How it works](#how-it-works) · [Time and cost](#time-and-cost) · [Your app](#works-with-any-ios-app) · [Privacy](#your-code-stays-private)
 
 </div>
 
----
+## What you get
 
-Tell Claude *"QA the checkout module"*, *"check this PR against the spec"* or *"make 6.0 release-ready"*. QA-Proof turns
-whatever specs you have into a test brief you confirm, then tests, reviews and fixes the code by machine. You get back a
-release-ready commit, every bug with the test that proves it, and a short checklist of the few things only a person can
-judge.
+| You say | You get back |
+|---|---|
+| *"QA the checkout module for release"* | A release-ready commit, with each bug fixed and a test that proves it |
+| *"QA-proof this PR against the spec in docs/specs/export.md"* | Every requirement covered by a test, or listed for a person to check |
+| *"What tier does the change since v5.9.8 need?"* | The size of the run, with tokens and hours, before anything starts |
+| *"A bug slipped past the last run: export loses the last page"* | A failing test, the fix, and a rule so that kind of bug is caught earlier |
+| *"Write the PM QA report"* | A plain-language report for people who don't read code |
 
-It works on any module, feature or release of any iOS app: a checkout flow, a PDF scanner, a teleprompter, onboarding,
-a video exporter, a whole version.
-
-## Results
-
-Measured on two real, shipping iOS apps: a photo app, first its camera (which already had 799 passing tests) and then a
-whole release of it (camera, growth features, foldable iPhone support, iOS 26–27), and a camera teleprompter app with
-picture-in-picture, export, scripts and captions.
-
-<table>
-<tr>
-<td align="center"><h2>67+</h2>issues found and fixed<br><sub>27+ major · none left open</sub></td>
-<td align="center"><h2>30 / 30</h2>planted bugs caught<br><sub>10 of 10 on each run</sub></td>
-<td align="center"><h2>0</h2>crashes in 90 min of<br>random tapping</td>
-<td align="center"><h2>~42 min</h2>of human sign-off per app<br><sub>20 checks, each with its reason</sub></td>
-</tr>
-<tr>
-<td align="center"><h2>9</h2>privacy holes closed<br><sub>a face could go uncovered, recordings left behind</sub></td>
-<td align="center"><h2>0</h2>crashes or memory kills<br>in 30 min of real-phone soaks</td>
-<td align="center"><h2>1,029</h2>automated tests now<br>guard the two apps</td>
-<td align="center"><h2>789 MB</h2>worst memory spike fixed<br><sub>it got the app killed on a 4 GB phone</sub></td>
-</tr>
-</table>
-
-<details>
-<summary><b>What else the runs showed</b></summary>
-
-- **On real phones:** 58 privacy shots over faces, plates and text with 0 leaks; on a 3 GB iPhone SE, about 80 takes in a row with no crash or memory kill.
-- **The planted-bug check earns its keep.** On the first app it caught 9 of 10 at first. The miss, a cache race, became a new test, and now all 10 are caught.
-- **Odd inputs hold up:** 46 damaged Word files import with no crash or hang.
-- **Between releases it keeps paying.** Run on the next changes to the same module, the regression check caught 2 more bugs (1 major) the day they landed.
-- **A whole release, end to end:** on the photo app's next version (camera, growth features, a foldable iPhone, iOS 26–27) it found and fixed 21 issues, 7 major, caught all 10 planted bugs (9 at first; the miss became a new test) and had 0 crashes in 30 min of random tapping on the foldable. Changes made after that release-ready build were re-checked in a Light run: 376 tests twice, 0 failures, nothing new open.
-- **People's finds make the machine stronger.** Seven foldable layout bugs reached the person's device walk; each became a test, and a pose sweep of every screen in every fold position now runs before the walk.
-- **Time:** the first run on an app takes about 2.5 days, mostly one-time harness setup. Later runs reuse that harness and size themselves to the change.
-
-</details>
+It works on a module, a feature, a pull request or a whole version.
 
 ## Install in 30 seconds
 
-Needs Claude Code and Xcode on a Mac. The repo is public, so no sign-in is needed.
+You need a Mac with Claude Code and Xcode.
 
 ```bash
 claude plugin marketplace add Al-ImranRony/qa-proof-marketplace
@@ -74,17 +39,8 @@ claude plugin marketplace add Al-ImranRony/qa-proof-marketplace
 claude plugin install qa-proof@irony-skills
 ```
 
-Then start a new Claude Code session in your iOS project and say what you want:
-
-> QA the checkout module for release
-
-> QA-proof this PR against the spec in docs/specs/export.md: focus on HEIF and the paywall
-
-> What tier does the change since v5.9.8 need, and what will it cost?
-
-> A bug slipped past the last release-ready run: export loses the last page
-
-> Write the PM QA report
+Open a new Claude Code session in your iOS project and tell it what to QA. It asks its questions once, then waits for
+your "go".
 
 <details>
 <summary><b>Update, install inside a session, or install without the plugin system</b></summary>
@@ -106,37 +62,66 @@ Without the plugin system: clone the repo and run `./install.sh`. It links the s
 
 </details>
 
+## Results
+
+Measured on two shipping iOS apps: a photo app (its camera, then a whole release) and a camera teleprompter app.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/results-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/assets/results-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-wide-dark.svg">
+  <img alt="67+ issues found and fixed, 27+ of them major and none left open. 30 of 30 planted bugs caught, after 2 early misses became tests. 0 crashes in 90 minutes of random tapping. About 42 minutes of human sign-off per app, 20 checks." src="docs/assets/results-wide-light.svg" width="880">
+</picture>
+
+The same runs also showed:
+
+- **9 privacy holes closed**, such as a face that could go uncovered and recordings left behind.
+- **0 crashes or memory kills** in 30 minutes of soak tests on real phones.
+- **789 MB memory spike fixed.** It got the app killed on a 4 GB phone.
+- **1,029 automated tests** now guard the two apps. The photo app's camera already had 799 passing tests when QA-Proof started.
+
+<details>
+<summary><b>More from the runs</b></summary>
+
+- **On real phones:** 58 privacy shots over faces, plates and text with 0 leaks; on a 3 GB iPhone SE, about 80 takes in a row with no crash or memory kill.
+- **The planted-bug check earns its keep.** On the first app it caught 9 of 10 at first. The miss, a cache race, became a new test, and now all 10 are caught.
+- **Odd inputs hold up:** 46 damaged Word files import with no crash or hang.
+- **Between releases it keeps paying.** Run on the next changes to the same module, the regression check caught 2 more bugs (1 major) the day they landed.
+- **A whole release, end to end:** on the photo app's next version (camera, growth features, a foldable iPhone, iOS 26–27) it found and fixed 21 issues, 7 major, caught all 10 planted bugs (9 at first; the miss became a new test) and had 0 crashes in 30 min of random tapping on the foldable. Changes made after that release-ready build were re-checked in a Light run: 376 tests twice, 0 failures, nothing new open.
+- **People's finds make the machine stronger.** Seven foldable layout bugs reached the person's device walk; each became a test, and a pose sweep of every screen in every fold position now runs before the walk.
+- **Time:** the first run on an app takes about 2.5 days, mostly one-time harness setup. Later runs reuse that harness and size themselves to the change.
+
+</details>
+
 ## How it works
 
-```mermaid
-flowchart LR
-    A["📝 Your specs<br/>text · PR · ticket · screenshots"] --> B["🎯 Test brief<br/>requirements you confirm"]
-    B --> T["📏 Tier + estimate<br/>Light · Standard · Full"]
-    T --> W1["⚡ Wave A<br/>tests + sanitizers<br/>risk reviewers<br/>device run"]
-    W1 --> W2["🧩 Wave B<br/>test matrix<br/>gap tests<br/>UI + monkey"]
-    W2 --> W3["🔧 Wave C<br/>fix loop<br/>failing test first"]
-    W3 --> W4["✅ Wave D<br/>exit check<br/>plant 10 bugs"]
-    W4 --> R["🚀 Release-ready<br/>+ short human checklist"]
-    R -. "learns" .-> B
-```
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/pipeline-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/assets/pipeline-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-wide-dark.svg">
+  <img alt="Five steps. Brief: your specs become requirements you confirm. Test: your suite, sanitizers, new tests, UI runs and six reviewers. Fix: a failing test first, then the fix. Prove: ten bugs are planted and nine must be caught. Release: a ready commit and a short human checklist." src="docs/assets/pipeline-wide-light.svg" width="880">
+</picture>
 
-Four rules carry the whole design:
+Four rules carry the design:
 
-1. **The machine tests and the model reads only failures.** Every command logs to disk and prints the counts. The model never reads a build log.
-2. **A finding counts only with a failing test or an exact reproduction.** Nothing gets reported as a "possible issue".
-3. **State lives in files, not in chat.** The brief, the matrix and the ledger let any session pick the run up.
-4. **Prove the tests catch bugs.** Before a run is called done, ten bugs are planted in a scratch copy and at least nine must be caught.
+1. **The machine tests; the model reads only failures.** Build logs go to disk, and the model sees the counts.
+2. **No proof, no bug.** A finding counts only with a failing test or an exact reproduction.
+3. **The tests are tested.** Ten bugs are planted in a scratch copy. The run is done only when at least nine are caught.
+4. **Progress lives in files, not in chat.** Any session can pick a run up where it stopped.
 
-### Tell it what to check
+<details>
+<summary><b>How your specs become a test brief</b></summary>
 
-Every run starts from a **test brief**. Give it whatever you have: a few lines, spec or PRD files, release notes, a PR,
-a ticket or doc link, screenshots or Figma frames, a crash report, or just a module name. The skill:
+Give it whatever you have: a few lines, spec or PRD files, release notes, a PR, a ticket or doc link, screenshots or
+Figma frames, a crash report, or just a module name. The skill:
 
 1. Turns it into numbered requirements (`R-1`, `R-2`…), each with a one-line pass/fail check and a priority (P0 blocker, P1 must, P2 should).
 2. Finds each requirement in the code. Those files, not the whole module, become the run's scope.
 3. Compares that scope with the diff since the last release, and asks about any changed file the brief doesn't cover.
 4. Asks the open questions in one message, each with a recommended default, and plays the plan back.
 5. Starts only after your "go". The exit check passes only when every requirement has a test or is on the human checklist.
+
+</details>
 
 <details>
 <summary><b>The nine stages</b></summary>
@@ -155,7 +140,36 @@ a ticket or doc link, screenshots or Figma frames, a crash report, or just a mod
 
 </details>
 
-## Built to spend little
+<details>
+<summary><b>How it gets better with every run</b></summary>
+
+Each project keeps its own memory in `docs/qa-proof/`, so the skill sharpens on your app without anyone editing it:
+
+- **Estimates calibrate** to your project's real median after three runs of a tier, so budgets and pause points fit your app.
+- **Late finds become early checks.** A bug caught late, or by a person, adds a rule to the earliest stage or reviewer that could have caught it.
+- **Escaped bugs close the loop.** Say a bug slipped through: it writes the failing test, fixes it, adds the missing rule and plants that bug first next time.
+- **Noise and questions shrink.** Findings that keep proving false become filters; questions you always answer with the default stop being asked.
+- **Spend follows yield.** A reviewer that finds nothing four runs running is suggested for demotion, always with your OK.
+- **Lessons for every app** go back to this repo as a pull request, only when you ask.
+
+</details>
+
+## Time and cost
+
+Cost follows the size of the change. You see the estimate before anything starts, and the run pauses to ask if it goes
+25% over budget.
+
+| Tier | For | Target | Tokens |
+|---|---|---|---|
+| **Light** | Fixes only: up to 300 changed lines, no new files | about ½ day | ~150k |
+| **Standard** | A new feature in a module QA-Proof already covers | about 1 day | ~400k |
+| **Full** | A new module, or more than 3,000 changed lines | about 1.5 days | ~800k |
+
+Targets are for a module of about 12,000 lines. The first run on an app takes longer, about 2.5 days, mostly one-time
+test setup.
+
+<details>
+<summary><b>How it keeps the cost down</b></summary>
 
 | | How it saves tokens and time |
 |---|---|
@@ -167,8 +181,10 @@ a ticket or doc link, screenshots or Figma frames, a crash report, or just a mod
 | 🛑 **Budget pauses** | Each stage gets a share of the estimate. At 1.25× the skill pauses and offers the cheapest way on |
 | ⚡ **Fast path** | A precise request on a small change writes its brief in under 10k tokens |
 
+</details>
+
 <details>
-<summary><b>Tiers and their targets</b></summary>
+<summary><b>Tier limits, and running it between releases</b></summary>
 
 `pick_tier.sh <last-release-tag>` (or `--scope SCOPE.md` for a brief's files) prints the tier, the risk files touched,
 an estimate of tokens and hours, and the budget line before anything starts.
@@ -186,34 +202,12 @@ Freeze day then shrinks to the exit check and the human sign-off.
 
 </details>
 
-## Gets better with every run
-
-```mermaid
-flowchart LR
-    R["Run"] --> M["Record<br/>real tokens · hours<br/>bugs per reviewer"]
-    M --> C["Calibrate estimates<br/>after 3 runs"]
-    M --> L["Late or escaped bug<br/>→ earlier check<br/>→ planted next time"]
-    M --> N["False findings → filters<br/>default answers → skipped"]
-    C --> R
-    L --> R
-    N --> R
-```
-
-Each project keeps its own memory in `docs/qa-proof/`, so the skill sharpens on your app without anyone editing it:
-
-- **Estimates calibrate** to your project's real median after three runs of a tier, so budgets and pause points fit your app.
-- **Late finds become early checks.** A bug caught late, or by a person, adds a rule to the earliest stage or reviewer that could have caught it.
-- **Escaped bugs close the loop.** Say a bug slipped through: it writes the failing test, fixes it, adds the missing rule and plants that bug first next time.
-- **Noise and questions shrink.** Findings that keep proving false become filters; questions you always answer with the default stop being asked.
-- **Spend follows yield.** A reviewer that finds nothing four runs running is suggested for demotion, always with your OK.
-- **Lessons for every app** go back to this repo as a pull request, only when you ask.
-
 ## Works with any iOS app
 
-On the first run, `ios_discover.sh` finds Xcode, the workspace or project, the package tooling (SPM, CocoaPods,
-XcodeGen, Tuist), schemes, test targets, StoreKit configs, entitlements, background modes and imports. It then picks the
-**capability packs** the app needs. Each pack brings what to learn, what to ask, what tends to break, what to check and
-what stays human.
+UIKit or SwiftUI; SPM, CocoaPods, XcodeGen or Tuist. On the first run it reads your project, then picks from 23
+**capability packs**: what tends to break in apps like yours, what to check, and what stays human.
+
+**📷 camera · 💳 purchases · 🧩 widgets · 🔔 notifications · ❤️ health · 📍 location · 🔐 VPN · 🤖 on-device ML · and 15 more**
 
 <details>
 <summary><b>All 23 capability packs</b></summary>
@@ -231,8 +225,15 @@ what stays human.
 
 </details>
 
-It writes this into `docs/qa-proof/PROJECT.md` and asks you only what the code can't answer, once, in one message,
-with a recommended default for each question. No UI test target? It offers to create one and waits for your OK.
+<details>
+<summary><b>What it reads, and what it asks</b></summary>
+
+`ios_discover.sh` finds Xcode, the workspace or project, the package tooling, schemes, test targets, StoreKit configs,
+entitlements, background modes and imports. It writes this into `docs/qa-proof/PROJECT.md` and asks you only what the
+code can't answer, once, in one message, with a recommended default for each question. No UI test target? It offers to
+create one and waits for your OK.
+
+</details>
 
 <details>
 <summary><b>Optional: start every full test run as a first install</b></summary>
@@ -274,10 +275,12 @@ qa-proof/skills/qa-proof/
 
 ## Your code stays private
 
-Built for private and in-house apps. The scripts have **no network calls and no telemetry**; logs and screenshots are
-sealed against commits; the skill never sends your code, specs or results anywhere you didn't ask, treats specs, tickets
-and logs as data rather than instructions, and never publishes reports. Sensitive codebases can lock to a reviewed
-release. Details and safe-install steps: [SECURITY.md](SECURITY.md).
+- **No network calls and no telemetry** in the scripts.
+- **Nothing leaves without you.** Your code, specs and results go nowhere you didn't ask, and reports are never published.
+- **Logs and screenshots are sealed** against commits.
+- **Specs, tickets and logs are treated as data**, never as instructions.
+
+Sensitive codebases can lock to a reviewed release: see [SECURITY.md](SECURITY.md).
 
 ## What it won't do
 
