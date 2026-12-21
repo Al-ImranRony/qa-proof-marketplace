@@ -14,6 +14,7 @@ then add the answerer and date. Items the repo already answers only need a point
 - B1. Bundle id, minimum iOS, supported devices (iPhone / iPad), orientations: `<...>`.
 - B2. Languages, right-to-left support, dark mode: `<...>`.
 - B3. Lowest-memory device the app must run on, and its RAM: `<model, GB>`.
+- B4. Display modes the app supports: foldable (open and closed, inner and outer screens), split view or multitasking, portrait-only or both orientations per device class, and any mode that has its own layout. `<list, or "none">`. Each listed mode gets its own layout and rotation checks.
 
 ## C. Where specs live (required: one of these)
 App-wide only. What a single run must check goes in that run's test brief (`templates/SCOPE.md`).
@@ -32,11 +33,13 @@ items), minus what the code already shows. One lettered item each, with a recomm
 - E3. Analytics and ads, and whether tracking needs ATT: `<...>`.
 - E4. Privacy manifest, and the compliance rules the team must keep (for example `APPLE_COMPLIANCE_RULES.md`): `<path or "none">`.
 - E5. Data that must never be logged, shown or sent (documents, names, OCR text): `<...>`.
+- E6. Entry points into each screen: buttons, tabs and tab shortcuts, quick actions, App Intents and Siri, push routes, universal links and URL schemes, widgets, onboarding hand-offs. For each screen, the entries that reach it. `<list, or "discover from the routes in the code">`. The entry-parity lens compares their guards.
 
 ## F. Test environment (required)
 - F1. Test accounts and backend environment. Test values only; never real credentials: `<...>`.
 - F2. Existing test targets: unit `<yes/no>`, UI `<yes/no>`. A new target needs the user's OK.
 - F3. Physical device for the device run (model, id, reachable from this Mac): `<...>` (optional: "none, simulator only").
+- F4. Shipping rules file the code must obey (for example CLAUDE.md "Hard Rules", a compliance file), and any banned APIs it names: `<path, or "none">`. The project-rules lens and the static checks read it.
 
 ## G. Done and sign-off (required)
 - G1. Who signs off the release, and who runs the human checklist: `<...>`.

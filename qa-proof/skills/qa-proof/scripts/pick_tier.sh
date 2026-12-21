@@ -20,6 +20,9 @@ MAXM=$(get max_minutes)
 EXT=$(get source_ext); EXT=${EXT:-swift m h}
 EXTRE="\\.($(echo $EXT | tr ' ' '|'))\$"
 RISKS=$(echo "$CFG" | awk '$1=="risk"{print $2}')
+CALLBACK_RE='PHPhotoLibrary|performChanges|AVCaptureSession|AVCaptureDevice|UNUserNotificationCenter|URLSession|completionHandler|asyncAfter|addObserver|UIActivityViewController|PHPickerViewController|UIDocumentPickerViewController'
+EXTRA_CB=$(echo "$CFG" | awk '$1=="callback_api"{for(i=2;i<=NF;i++) printf "|%s", $i}')
+CALLBACK_RE="$CALLBACK_RE$EXTRA_CB"
 
 assess() { # name path ledger
   local name=$1 p=$2 ledger=$3 stat lines files added tier why
@@ -36,6 +39,11 @@ assess() { # name path ledger
   else tier=Light; why="$lines changed lines, no new files"; fi
   echo "$name: $tier ($why; $files files changed; ledger $ledger)"
   size=$(git ls-files -- $p | grep -E "$EXTRE" | grep -viE "(^|/)(Pods|Carthage|Vendor|ThirdParty|External)/" | tr '\n' '\0' | xargs -0 cat 2>/dev/null | wc -l | tr -d ' ')
+  if [ -f docs/qa-proof/history.tsv ] && measured=$(awk -F'\t' -v m="$name" -v t="$tier" '$1==m && $2==t' docs/qa-proof/history.tsv) && [ "$(echo "$measured" | grep -c .)" -ge 2 ]; then
+    med() { echo "$measured" | cut -f"$1" | sort -n | awk '{a[NR]=$1} END{print (NR%2 ? a[(NR+1)/2] : (a[NR/2]+a[NR/2+1])/2)}'; }
+    printf '  estimate: ~%dk tokens, ~$%.2f, ~%.1f h wall clock (median of %d past %s runs of %s)\n' \
+      "$(med 4 | awk '{printf "%d", $1/1000+0.5}')" "$(med 5)" "$(med 6)" "$(echo "$measured" | grep -c .)" "$tier" "$name"
+  else
   set -- $(bash "$HERE/learn.sh" factor "$tier" 2>/dev/null); CF=${1:-1.00}; CN=${2:-0}
   echo "$tier $size $lines ${MAXM:-0} $CF $CN" | awk '{t=$1; s=$2/12000; if(t=="Light") s=$3/300; if(s<0.3)s=0.3; if(s>3){s=3; split_note=1}
     k=(t=="Light"?150:(t=="Standard"?400:800))*s; h=(t=="Light"?4:(t=="Standard"?8:12))*(0.5+s/2); k=k*$5; h=h*$5
@@ -43,7 +51,13 @@ assess() { # name path ledger
     if($6>0) printf "  calibrated: x%.2f from this project'"'"'s last %d %s runs (learn.sh)\n", $5, ($6>8?8:$6), t; else print "  uncalibrated: pilot figures until 3 runs of this tier are recorded (learn.sh run)"
     printf "  budget: pause and ask at ~%dk tokens (1.25x) · test-run cap %d min (QA_MAX_MINUTES / --max-minutes) · monkey %d min · soak %d min\n", k*1.25, ((t=="Light"?15:(t=="Standard"?30:60))>$4?(t=="Light"?15:(t=="Standard"?30:60)):$4), (t=="Light"?5:(t=="Standard"?15:30)), (t=="Light"?0:(t=="Standard"?10:20))
     if(split_note) print "  note: too large for one run; split it into module lines in the settings file and run each module at its own tier"}'
+  fi
   echo "$stat" | awk 'NF{print $3}' | while read -r f; do for r in $RISKS; do case $f in "$r"*) echo "  risk: $f";; esac; done; done | sort -u | head -40
+  # system-callback code no risk line names: reviewers for concurrency and state must read it too
+  echo "$stat" | awk 'NF{print $3}' | while read -r f; do
+    hit=0; for r in $RISKS; do case $f in "$r"*) hit=1;; esac; done
+    [ $hit -eq 0 ] && [ -f "$f" ] && grep -qE "$CALLBACK_RE" "$f" && echo "  callback code outside the risk lines (add a risk line, or confirm it is not risky): $f"
+  done | sort -u | head -20
 }
 
 if [ -n "$SCOPE" ]; then

@@ -104,7 +104,7 @@ The same runs also showed:
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/pipeline-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="docs/assets/pipeline-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-wide-dark.svg">
-  <img alt="Five steps. Brief: your specs become requirements you confirm. Test: your suite, sanitizers, new tests, UI runs and six reviewers. Fix: a failing test first, then the fix. Prove: ten bugs are planted and nine must be caught. Release: a ready commit and a short human checklist." src="docs/assets/pipeline-wide-light.svg" width="880">
+  <img alt="Five steps. Brief: your specs become requirements you confirm. Test: your suite, sanitizers, new tests, UI runs and risk reviewers. Fix: a failing test first, then the fix. Prove: ten bugs are planted and nine must be caught. Release: a ready commit and a short human checklist." src="docs/assets/pipeline-wide-light.svg" width="880">
 </picture>
 
 Four rules carry the design:
@@ -139,7 +139,7 @@ Figma frames, a crash report, or just a module name. The skill:
 | S3 | Gap tests | Tests written for the gaps, test-first. A red test is a bug |
 | S4 | Simulator UI run | Scripted flows, a seeded monkey run, accessibility audits, device sizes, dark mode, largest text, RTL, permissions denied |
 | S5 | Device run | A real phone: what the simulator can't do (camera, depth, Vision), a soak, interruptions, peak memory |
-| S6 | Risk review | One reviewer per lens (privacy, memory, concurrency, state, money, compliance). Each finding is proven by a failing test or dropped |
+| S6 | Risk review | Up to 11 lenses: privacy, memory, concurrency, state, money, compliance, presentation, entry points, layout, your project's own rules, translations. Each finding is proven by a failing test or dropped |
 | S7 | Fix loop | Failing test first, root cause, fix, then rerun only the stages the fix touched |
 | S8 | Exit check | Two clean runs, monkey minutes with 0 crashes, every requirement covered or human, no open critical/major, 9 of 10 planted bugs caught |
 
@@ -155,6 +155,7 @@ Each project keeps its own memory in `docs/qa-proof/`, so the skill sharpens on 
 - **Escaped bugs close the loop.** Say a bug slipped through: it writes the failing test, fixes it, adds the missing rule and plants that bug first next time.
 - **Noise and questions shrink.** Findings that keep proving false become filters; questions you always answer with the default stop being asked.
 - **Spend follows yield.** A reviewer that finds nothing four runs running is suggested for demotion, always with your OK.
+- **One app teaches the next.** Up to five general lessons per run are kept on your Mac, and your next app's run loads the ones that fit. A filter refuses rules with the project's names, paths, code or ids. See [SECURITY.md](SECURITY.md).
 - **Lessons for every app** go back to this repo as a pull request, only when you ask.
 
 </details>
@@ -209,13 +210,13 @@ Freeze day then shrinks to the exit check and the human sign-off.
 
 ## Works with any iOS app
 
-UIKit or SwiftUI; SPM, CocoaPods, XcodeGen or Tuist. On the first run it reads your project, then picks from 23
+UIKit or SwiftUI; SPM, CocoaPods, XcodeGen or Tuist. On the first run it reads your project, then picks from 24
 **capability packs**: what tends to break in apps like yours, what to check, and what stays human.
 
-**📷 camera · 💳 purchases · 🧩 widgets · 🔔 notifications · ❤️ health · 📍 location · 🔐 VPN · 🤖 on-device ML · and 15 more**
+**📷 camera · 💳 purchases · 🧩 widgets · 🔔 notifications · ❤️ health · 📍 location · 🔐 VPN · 🤖 on-device ML · and 16 more**
 
 <details>
-<summary><b>All 23 capability packs</b></summary>
+<summary><b>All 24 capability packs</b></summary>
 
 | | | |
 |---|---|---|
@@ -226,7 +227,7 @@ UIKit or SwiftUI; SPM, CocoaPods, XcodeGen or Tuist. On the first run it reads y
 | 🧩 widgets and Live Activities | 🗄️ data sync | 📄 documents and PDF |
 | 🧾 scanner and OCR | 📍 location | 🤖 on-device ML |
 | 🌐 networking | 🔑 auth and security | 🗣️ App Intents and Siri |
-| ⏳ background work | 🧷 extensions | |
+| ⏳ background work | 🧷 extensions | 📐 foldables and split view |
 
 </details>
 
@@ -264,8 +265,8 @@ state; it has not been benchmarked, so no effect on results, time or cost is cla
 qa-proof/skills/qa-proof/
   SKILL.md                            the pipeline, gates, tiers, waves, learning
   references/stages.md                each stage in detail (read one at a time)
-  references/review-lenses.md         the six reviewer briefs + the verifier
-  references/ios-capability-packs.md  23 packs: learn / ask / risks / checks / human
+  references/review-lenses.md         the 11 reviewer briefs + the verifier
+  references/ios-capability-packs.md  24 packs: learn / ask / risks / checks / human
   references/report.md                the plain-language PM report
   scripts/ios_discover.sh             finds the project setup and packs
   scripts/ios_test.sh                 any scheme, sim or device, sanitizers, coverage, caps, quiet output
@@ -273,6 +274,12 @@ qa-proof/skills/qa-proof/
   scripts/pick_tier.sh                tier, estimate and budget from a diff or a test brief
   scripts/quiet_run.sh                log to disk, counts on screen, time cap
   scripts/learn.sh                    run memory: calibration, reviewer yield, escaped bugs
+  scripts/lessons.py                  general lessons shared between your own apps, on this Mac only
+  scripts/infra_label.sh              tells a broken simulator or disk from a broken app
+  scripts/ios_configs.py              optional: UI tests across text sizes, languages, iPad, dark mode
+  scripts/qa_meter.py                 optional: measured tokens, dollars and minutes per stage
+  scripts/run_result.py               optional: a run's totals as numbers, saved on this Mac (off by default)
+  agents/                             optional read-only reviewer agents (./install.sh --agents)
   templates/                          PROJECT, INTAKE, SCOPE, LEDGER, LEARNINGS
 ```
 

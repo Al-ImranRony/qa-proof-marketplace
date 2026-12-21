@@ -5,13 +5,20 @@ project, what it never does, and how to install it so that a change to this publ
 
 ## What stays on your machine
 
-- **Your code, specs, test results, logs, screenshots and reports.** The skill reads your project to test it. Its five scripts (`ios_discover.sh`, `ios_test.sh`, `pick_tier.sh`,
-  `learn.sh`, `quiet_run.sh`) are plain shell with **no
-  network calls and no telemetry**. Check it yourself: `grep -nE 'curl|wget|nc |https?://' qa-proof/skills/qa-proof/scripts/*.sh`.
+- **Your code, specs, test results, logs, screenshots and reports.** The skill reads your project to test it. Its scripts are plain shell and
+  standard-library Python with **no network calls and no telemetry**. Check it yourself:
+  `grep -nE 'curl|wget|nc |https?://|urllib|http\.client|socket' qa-proof/skills/qa-proof/scripts/*`.
 - **Run artefacts can't be committed by accident.** Logs, `.xcresult` bundles, screenshots and device crash logs go to
   `docs/qa-proof/logs/`, which the runners seal with a `.gitignore` of `*`.
 - **What the skill writes into your repo** (`docs/qa-proof/PROJECT.md`, `INTAKE.md`, briefs, ledgers, `LEARNINGS.md` and
   three small tables) stays in your repo, and is committed only when you ask.
+
+- **What the skill keeps outside your repo**, in `~/.claude/qa-proof` on your Mac: up to five general lessons per run, so your
+  next app benefits. They must hold no names, paths, code or ids; a script refuses the ones it recognises, but it can't catch
+  every wording, so read `shared-lessons.tsv` if your work is confidential. Delete that file to forget them. To keep clients
+  apart, set `QA_PROOF_HOME` to a different folder for each one.
+- **Saving a run's totals is off by default.** Nothing is recorded unless you create `~/.claude/qa-proof/results.on`, and even
+  then the numbers stay on your Mac.
 
 The model itself runs in your Claude Code session under your organisation's Claude account and data terms. QA-Proof adds
 no other service.
@@ -42,7 +49,7 @@ supply-chain risk. To keep control:
   that never changes until you replace it:
 
   ```bash
-  git clone --branch v1.5.0 --depth 1 https://github.com/Al-ImranRony/qa-proof-marketplace.git
+  git clone --branch v2.0.1 --depth 1 https://github.com/Al-ImranRony/qa-proof-marketplace.git
   ```
 
   ```bash

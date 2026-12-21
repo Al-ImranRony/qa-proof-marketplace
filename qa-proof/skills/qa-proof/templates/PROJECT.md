@@ -10,7 +10,11 @@ module example-module src/example/ docs/qa-proof/example-module/LEDGER.md
 # risk <path-prefix/>  (privacy, memory, money and state code: reviewers start here)
 risk src/example/capture/
 # lenses from the skill's review-lenses.md that apply
-lenses privacy memory concurrency state money compliance
+lenses privacy memory concurrency state money compliance presentation entry-parity layout-metrics project-rules i18n
+# shipping rules file the project-rules lens reads (SKILL.md 0b, INTAKE F4)
+rules CLAUDE.md
+# system-callback APIs the static checks look for, extra to the defaults (optional)
+# callback_api PHPhotoLibrary performChanges
 light_max_lines 300
 full_min_lines 3000
 # max_minutes <n>  raise every tier's test-run cap for slow suites (optional)
@@ -25,6 +29,18 @@ ios_uitest_target MyAppUITests
 ios_testplan
 ios_flags
 packs core photo-editing purchases
+# optional settings (SKILL.md 4b); a missing line = off
+# meter on
+infra_labels on
+dedicated_sim on
+# agents readonly
+# subagent_caps on
+# configs on
+# config_parallel 3
+# config <name> <model, - for spaces> [content_size=<v>] [lang=<l>] [region=<r>] [appearance=dark]; none = 5 defaults
+# config xxxl iPhone-SE-(3rd-generation) content_size=accessibility-extra-extra-extra-large
+# haiku_tasks s2-mapping,spec-extract
+# learn on        extra lessons in this file at Finish (lessons.py); every run already learns in LEARNINGS.md
 ```
 
 ## Answers (questions already asked, never ask again)
@@ -48,8 +64,13 @@ Environment rules that every command needs: `<e.g. toolchain path, mandatory fla
 ## Specs (S2 sources)
 - `<spec docs, CLAUDE.md sections, compliance rules, analytics catalogue>`
 
+## Entry points and display modes (INTAKE B4, E6)
+- Entries into each screen: `<screen → quick action / intent / push route / URL / tab shortcut / button>`.
+- Display modes with their own layout: `<foldable open/closed, split view, orientations per device class>`.
+
 ## Devices
 - Device for S5: `<name, id>`. Rules: `<unlocked only, never tap permission prompts, restarts are the user's call>`.
+- Foldable or split-view checks that a simulator cannot do (fold state, real rotation under a sheet): `<device rows for S5>`.
 - Memory limit per shot/screen on the lowest device: `<MB>`.
 
 ## Exit numbers (S8)

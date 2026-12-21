@@ -8,6 +8,7 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd); cd "$ROOT" || exit 1
 AD=""; for f in qa-proof.md docs/qa-proof/PROJECT.md; do [ -f "$f" ] && AD=$f && break; done
 CFG=$([ -n "$AD" ] && awk '/^```qa-proof/{f=1;next} /^```/{f=0} f' "$AD")
 get() { echo "$CFG" | awk -v k="$1" '$1==k{$1="";sub(/^ /,"");print;exit}'; }
+on() { [ "$(get "$1")" = on ]; }
 if [ -z "${DEVELOPER_DIR:-}" ] && xcode-select -p 2>/dev/null | grep -q CommandLineTools; then
   X=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort | tail -1); [ -n "$X" ] && export DEVELOPER_DIR="$X/Contents/Developer"; fi
 CONT=$(get ios_container); SCHEME=${QA_SCHEME:-$(get ios_scheme)}; SIM=${QA_SIM:-$(get ios_sim)}; DEV=${QA_DEVICE:-}
@@ -23,6 +24,7 @@ while [ $# -gt 0 ]; do case "$1" in
 case "$CONT" in *.xcworkspace) KIND=-workspace;; *) KIND=-project;; esac
 [ -z "$SCHEME" ] && { echo "Set ios_scheme in the settings file (ios_discover.sh lists the schemes)."; exit 2; }
 if [ -n "$DEV" ]; then DEST="platform=iOS,id=$DEV"; else
+  [ -z "$SIM" ] && on dedicated_sim && SIM=$(python3 -I "$(dirname "$0")/ios_sim.py" ensure default | sed -n 's/^UDID=//p')
   [ -z "$SIM" ] && SIM=$(xcrun simctl list devices available | grep -E 'iPhone' | tail -1 | grep -oE '[0-9A-F-]{36}')
   DEST="platform=iOS Simulator,id=$SIM"; fi
 OUT=docs/qa-proof/logs/$TAG; mkdir -p "$OUT"; [ -f docs/qa-proof/logs/.gitignore ] || printf "*\n" > docs/qa-proof/logs/.gitignore; LOG=$OUT/xcodebuild.log; LOCK=docs/qa-proof/logs/.build.lock
@@ -37,10 +39,10 @@ SEL=(); for s in "${ONLY[@]}"; do case "$s" in */*) SEL+=("-only-testing:$s");; 
 [ ${#ONLY[@]} -eq 0 ] && [ $BUILDONLY -eq 0 ] && [ $ALL -eq 0 ] && { echo "Name suites to run, or pass --all for the whole target."; exit 2; }
 [ ${#ONLY[@]} -eq 0 ] && [ -n "$T" ] && SEL=("-only-testing:$T")
 if [ $NOBUILD -eq 0 ] && ! xcodebuild "${COMMON[@]}" "${SAN[@]}" "${COV[@]}" $EXTRA build-for-testing > "$LOG" 2>&1; then
-  echo "BUILD FAILED"; grep -E "error:" "$LOG" | sed -E "s|$PWD/||" | sort -u | head -30 | cut -c1-260; exit 1; fi
+  on infra_labels && bash "$(dirname "$0")/infra_label.sh" "$LOG"; echo "BUILD FAILED"; grep -E "error:" "$LOG" | sed -E "s|$PWD/||" | sort -u | head -30 | cut -c1-260; exit 1; fi
 [ $BUILDONLY -eq 1 ] && { echo "build ok · log $LOG"; exit 0; }
 # fresh_start on: whole-target runs on a QAProof simulator start as a first install (ios_sim.py reset)
-if [ -z "$DEV" ] && [ ${#ONLY[@]} -eq 0 ] && [ "$(get fresh_start)" = on ]; then BID=$(get ios_bundle_id)
+if [ -z "$DEV" ] && [ ${#ONLY[@]} -eq 0 ] && on fresh_start; then BID=$(get ios_bundle_id)
   python3 -I "$(dirname "$0")/ios_sim.py" reset "$SIM" --dd "$DD" ${BID:+--bundle "$BID"}; fi
 rm -rf "$OUT/result.xcresult"
 # wall-clock cap: a watchdog stops the test step and marks the run as timed out
@@ -49,8 +51,11 @@ capped() { if [ "${MAXMIN:-0}" -le 0 ] 2>/dev/null; then "$@"; return $?; fi
   ( sleep $((MAXMIN*60)); touch "$OUT/.timeout"; pkill -TERM -P $pid; kill -TERM $pid; sleep 20; pkill -KILL -P $pid; kill -KILL $pid ) 2>/dev/null & w=$!
   { wait $pid; } 2>/dev/null; local rc=$?; pkill -P $w 2>/dev/null; kill $w 2>/dev/null; wait $w 2>/dev/null
   [ -f "$OUT/.timeout" ] && { rm -f "$OUT/.timeout"; return 124; }; return $rc; }
+T0=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 capped xcodebuild "${COMMON[@]}" "${SAN[@]}" "${COV[@]}" "${IT[@]}" $EXTRA "${SEL[@]}" -resultBundlePath "$OUT/result.xcresult" test-without-building > "$LOG" 2>&1; RC=$?
 [ $RC -eq 124 ] && echo "TIMEOUT after $MAXMIN min (cap from the tier): partial results only"
+on meter && printf '%s\t%s\t%s\n' "$T0" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$TAG" >> docs/qa-proof/logs/timings.tsv
+on infra_labels && bash "$(dirname "$0")/infra_label.sh" "$LOG"
 grep -E ": error: |Test Case .* failed|WARNING: ThreadSanitizer|ERROR: AddressSanitizer|crashed|Restarting after|App Hang|Fatal error" "$LOG" | grep -v "returned error" | sed -E "s|$PWD/||" | sort | uniq -c | sort -rn | head -40 | cut -c1-300
 grep -E "Executed [0-9]+ tests" "$LOG" | tail -1
 [ ${#COV[@]} -gt 0 ] && xcrun xccov view --report "$OUT/result.xcresult" 2>/dev/null | grep -E '\.(swift|m|mm) ' | awk '{print $NF, $1}' | sort -n > "$OUT/coverage.txt" && echo "coverage rows: $(wc -l < "$OUT/coverage.txt") → $OUT/coverage.txt"

@@ -1,0 +1,9 @@
+# label	regex (grep -E)	hint — one line per environment failure; a match means the environment failed, not the app
+sim_boot	Unable to boot|Failed to boot|bootstatus.*failed	retry once; if it fails again, erase or recreate the simulator (ios_sim.py)
+runner_start	Test runner exited before starting|Early unexpected exit	retry once after rebooting the simulator; if it repeats, it is an app bug row (launch crash): read the log
+lost_connection	Lost connection to the test manager	retry once after rebooting the simulator or reconnecting the device; if it repeats, it is an app bug row (crash or memory kill): read the log
+signing	No signing certificate|requires a provisioning profile	signing setup: ask the user; do not change signing settings
+disk_full	No space left on device	free disk space (old DerivedData, simulators); ask the user before deleting anything
+packages	Could not resolve package dependencies	check the network and Package.resolved; retry once
+device_locked	Device is locked|is passcode protected|Unlock .* to continue	ask the user to unlock the device; never retry in a loop
+sanitizer_oom	ThreadSanitizer failed to allocate|ThreadSanitizer: out of memory	Thread Sanitizer ran out of its own memory (a tool limit, often in video decoding): rerun those tests without the sanitizer; a crash without the sanitizer is an app bug row

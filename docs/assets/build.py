@@ -38,7 +38,7 @@ def tiles(own):
 
 STEPS = [
     ("Brief", ["Your specs become", "requirements you confirm"]),
-    ("Test", ["Suite, sanitizers, new tests,", "UI runs, six reviewers"]),
+    ("Test", ["Suite, sanitizers, new tests,", "UI runs, risk reviewers"]),
     ("Fix", ["A failing test first,", "then the fix"]),
     ("Prove", ["Ten bugs are planted;", "nine must be caught"]),
     ("Release", ["A ready commit and a", "short human checklist"]),

@@ -14,17 +14,19 @@ init() { mkdir -p "$D"   # files are created on the first write only; reads of a
   [ -f "$LENS" ] || printf 'date\ttarget\tlens\tfindings\tverified\n' > "$LENS"
   [ -f "$ESC" ] || printf 'date\ttarget\tmissed_by\tsymptom\n' > "$ESC"; }
 num() { case "$1" in ''|*[!0-9.]*) echo "not a number: $1" >&2; exit 2;; esac; }
+tier() { case "$(echo "$1" | tr A-Z a-z)" in light) echo Light;; standard) echo Standard;; full) echo Full;; *) echo "not a tier (Light, Standard, Full): $1" >&2; return 1;; esac; }
 median() { sort -n | awk '{a[NR]=$1} END{if(NR==0){print "";exit} print (NR%2?a[(NR+1)/2]:(a[NR/2]+a[NR/2+1])/2)}'; }
 case "${1:-}" in
   run) [ $# -ge 9 ] || { sed -n 3p "$0"; exit 2; }
-    for v in "$4" "$5" "$6" "$7" "$8" "$9" "${10:-0}"; do num "$v"; done; init
-    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$NOW" "$2" "$3" "$4" "$5" "$6" "$7" "$8" "$9" "${10:-0}" >> "$RUNS"
-    echo "recorded run: $2 $3 · tokens $6k of $5k · hours $8 of $7";;
+    for v in "$4" "$5" "$6" "$7" "$8" "$9" "${10:-0}"; do num "$v"; done
+    T=$(tier "$3") || exit 2; init
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$NOW" "$2" "$T" "$4" "$5" "$6" "$7" "$8" "$9" "${10:-0}" >> "$RUNS"
+    echo "recorded run: $2 $T · tokens $6k of $5k · hours $8 of $7";;
   lens) [ $# -ge 5 ] || { sed -n 4p "$0"; exit 2; }; num "$4"; num "$5"; init
     printf '%s\t%s\t%s\t%s\t%s\n' "$NOW" "$2" "$3" "$4" "$5" >> "$LENS"; echo "recorded lens: $3 $5/$4 verified";;
   escape) [ $# -ge 4 ] || { sed -n 5p "$0"; exit 2; }; init
     printf '%s\t%s\t%s\t%s\n' "$NOW" "$2" "$3" "$(echo "$4" | tr '\t\n' '  ')" >> "$ESC"; echo "recorded escape: missed by $3";;
-  factor) T=${2:?tier}; [ -f "$RUNS" ] || { echo "1.00 0"; exit 0; }
+  factor) T=$(tier "${2:?tier}") || exit 2; [ -f "$RUNS" ] || { echo "1.00 0"; exit 0; }
     R=$(awk -F'\t' -v t="$T" 'NR>1 && $3==t && $5>0 {print $6/$5}' "$RUNS")
     n=$(echo "$R" | grep -c .); if [ "$n" -lt 3 ]; then echo "1.00 0"; else m=$(echo "$R" | tail -8 | median)
       awk -v m="$m" -v n="$n" 'BEGIN{if(m<0.5)m=0.5; if(m>2)m=2; printf "%.2f %d\n", m, n}'; fi;;
@@ -39,6 +41,6 @@ case "${1:-}" in
     done
     echo "escapes (bugs found after release-ready), by the stage or lens that missed them:"
     awk -F'\t' 'NR>1{c[$3]++} END{for(k in c) printf "  %s: %d\n", k, c[k]}' "$ESC" | sort -t: -k2 -rn
-    [ "$(awk 'END{print NR-1}' "$ESC")" -eq 0 ] && echo "  none recorded";;
+    [ "$(awk 'END{print NR-1}' "$ESC")" -eq 0 ] && echo "  none recorded"; exit 0;;
   *) sed -n 2,8p "$0"; exit 2;;
 esac
