@@ -64,6 +64,7 @@ Without the plugin system: clone the repo and run `./install.sh`. It links the s
 
 ## Results
 
+<!-- results:start page -->
 Measured on two shipping iOS apps: a photo app (its camera, then a whole release) and a camera teleprompter app.
 
 <picture>
@@ -72,6 +73,7 @@ Measured on two shipping iOS apps: a photo app (its camera, then a whole release
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-wide-dark.svg">
   <img alt="67+ issues found and fixed, 27+ of them major and none left open. 30 of 30 planted bugs caught, after 2 early misses became tests. 0 crashes in 90 minutes of random tapping. About 42 minutes of human sign-off per app, 20 checks." src="docs/assets/results-wide-light.svg" width="880">
 </picture>
+<!-- results:end -->
 
 The same runs also showed:
 
@@ -90,6 +92,9 @@ The same runs also showed:
 - **A whole release, end to end:** on the photo app's next version (camera, growth features, a foldable iPhone, iOS 26–27) it found and fixed 21 issues, 7 major, caught all 10 planted bugs (9 at first; the miss became a new test) and had 0 crashes in 30 min of random tapping on the foldable. Changes made after that release-ready build were re-checked in a Light run: 376 tests twice, 0 failures, nothing new open.
 - **People's finds make the machine stronger.** Seven foldable layout bugs reached the person's device walk; each became a test, and a pose sweep of every screen in every fold position now runs before the walk.
 - **Time:** the first run on an app takes about 2.5 days, mostly one-time harness setup. Later runs reuse that harness and size themselves to the change.
+<!-- results:start slipped -->
+- **What slipped past:** 11 defects were found after a release-ready run. Each one became a new check, so later runs look for it.
+<!-- results:end -->
 
 </details>
 

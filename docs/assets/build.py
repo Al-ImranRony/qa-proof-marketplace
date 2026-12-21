@@ -1,8 +1,9 @@
 """Draws the README graphics: python3 -I docs/assets/build.py
 
-Writes <name>-<wide|narrow>-<light|dark>.svg next to this file. Change a number here, rebuild, and update the matching
-alt text in README.md. Python standard library only.
+Writes <name>-<wide|narrow>-<light|dark>.svg next to this file. The result numbers
+come from docs/results.json; `python3 -I tools/results.py render` also updates the numbers in README.md. Python standard library only.
 """
+import json
 import os
 from html import escape
 
@@ -13,12 +14,28 @@ THEMES = {
     "dark": dict(ink="#f0f6fc", soft="#9198a1", line="#3d444d", card="#151b23", ok="#3fb950", bad="#f85149", tick="#0d1117"),
 }
 
-RESULTS = [
-    ("67+", "issues found and fixed", "27+ major, none left open"),
-    ("30 / 30", "planted bugs caught", "2 early misses became tests"),
-    ("0", "crashes", "in 90 min of random tapping"),
-    ("~42 min", "of human sign-off", "per app, 20 checks"),
-]
+NUMBERS = "zero one two three four five six seven eight nine ten".split()
+
+
+def count(n):
+    return NUMBERS[n] if n < len(NUMBERS) else str(n)
+
+
+def misses(own):
+    n = own["caught"] - own["caught_first"]
+    return "every one on the first try" if n == 0 else "1 early miss became a test" if n == 1 else "%d early misses became tests" % n
+
+
+def tiles(own):
+    """The four result cards. The sign-off card is written by hand: no ledger records it in a form a script can read."""
+    return [
+        ("%d+" % own["fixed"], "issues found and fixed", "%d+ major, none left open" % own["major"]),
+        ("%d / %d" % (own["caught"], own["planted"]), "planted bugs caught", misses(own)),
+        ("0", "crashes", "in %d min of random tapping" % own["monkey_min"]),
+        ("~42 min", "of human sign-off", "per app, 20 checks"),
+    ]
+
+
 STEPS = [
     ("Brief", ["Your specs become", "requirements you confirm"]),
     ("Test", ["Suite, sanitizers, new tests,", "UI runs, six reviewers"]),
@@ -80,11 +97,11 @@ def hero(c, narrow):
     return svg(880, 284, "QA-Proof", b, STYLE)
 
 
-def results(c, narrow):
+def results(c, narrow, own):
     b = []
     cols, w, cw, ch = (2, 400, 194, 158) if narrow else (4, 880, 211, 168)
     gap = (w - cols * cw) / (cols - 1)
-    for i, (n, a, s) in enumerate(RESULTS):
+    for i, (n, a, s) in enumerate(tiles(own)):
         x, y = (i % cols) * (cw + gap), (i // cols) * (ch + gap)
         b.append('<rect x="%g" y="%g" width="%g" height="%g" rx="10" fill="%s" stroke="%s"/>' % (
             x + .5, y + .5, cw - 1, ch - 1, c["card"], c["line"]))
@@ -93,7 +110,7 @@ def results(c, narrow):
         b.append(text(tx, y + (100 if narrow else 108), a, 15.5 if narrow else 17, c["ink"], 600))
         b.append(text(tx, y + (126 if narrow else 134), s, 12.5 if narrow else 13.5, c["soft"]))
     h = ch if cols == 4 else 2 * ch + gap
-    return svg(w, round(h), "Results on two shipping iOS apps", b)
+    return svg(w, round(h), "Results on %s shipping iOS apps" % count(own["apps"]), b)
 
 
 def pipeline(c, narrow):
@@ -117,9 +134,17 @@ def pipeline(c, narrow):
     return svg(880, 164, "How a run goes", b)
 
 
+def draw(own):
+    """{path: svg} for every picture."""
+    cards = lambda c, narrow: results(c, narrow, own)  # noqa: E731
+    return {os.path.join(HERE, "%s-%s-%s.svg" % (name, shape, theme)): fn(colours, shape == "narrow")
+            for name, fn in (("hero", hero), ("results", cards), ("pipeline", pipeline))
+            for theme, colours in THEMES.items() for shape in ("wide", "narrow")}
+
+
 if __name__ == "__main__":
-    for name, draw in (("hero", hero), ("results", results), ("pipeline", pipeline)):
-        for theme, colours in THEMES.items():
-            for shape in ("wide", "narrow"):
-                with open(os.path.join(HERE, "%s-%s-%s.svg" % (name, shape, theme)), "w", encoding="utf-8") as f:
-                    f.write(draw(colours, shape == "narrow"))
+    with open(os.path.join(os.path.dirname(HERE), "results.json"), encoding="utf-8") as f:
+        numbers = json.load(f)["own"]
+    for path, picture in draw(numbers).items():
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(picture)
