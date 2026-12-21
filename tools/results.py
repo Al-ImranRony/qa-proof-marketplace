@@ -48,8 +48,8 @@ def page(own, shared):
 
 
 def slipped(own, shared):
-    return ("- **What slipped past:** %d defects were found after a release-ready run. Each one became a new check, so later runs "
-            "look for it.\n" % own["escaped"])
+    return ("- **What slipped past:** %d defects that a person or a later review found, and the run should have caught. Each one "
+            "became a new check, so later runs look for it.\n" % own["escaped"])
 
 
 def render(data):

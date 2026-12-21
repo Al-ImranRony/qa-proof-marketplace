@@ -93,7 +93,7 @@ The same runs also showed:
 - **People's finds make the machine stronger.** Seven foldable layout bugs reached the person's device walk; each became a test, and a pose sweep of every screen in every fold position now runs before the walk.
 - **Time:** the first run on an app takes about 2.5 days, mostly one-time harness setup. Later runs reuse that harness and size themselves to the change.
 <!-- results:start slipped -->
-- **What slipped past:** 11 defects were found after a release-ready run. Each one became a new check, so later runs look for it.
+- **What slipped past:** 11 defects that a person or a later review found, and the run should have caught. Each one became a new check, so later runs look for it.
 <!-- results:end -->
 
 </details>

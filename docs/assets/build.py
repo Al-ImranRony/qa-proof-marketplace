@@ -106,7 +106,7 @@ def results(c, narrow, own):
         b.append('<rect x="%g" y="%g" width="%g" height="%g" rx="10" fill="%s" stroke="%s"/>' % (
             x + .5, y + .5, cw - 1, ch - 1, c["card"], c["line"]))
         tx = x + (14 if narrow else 18)
-        b.append(text(tx, y + (62 if narrow else 70), n, 38 if narrow else 44, c["ok"], 700, extra=' letter-spacing="-1"'))
+        b.append(text(tx, y + (62 if narrow else 70), n, (38 if narrow else 44) * min(1, 7.5 / len(n)), c["ok"], 700, extra=' letter-spacing="-1"'))
         b.append(text(tx, y + (100 if narrow else 108), a, 15.5 if narrow else 17, c["ink"], 600))
         b.append(text(tx, y + (126 if narrow else 134), s, 12.5 if narrow else 13.5, c["soft"]))
     h = ch if cols == 4 else 2 * ch + gap

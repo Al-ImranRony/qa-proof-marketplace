@@ -1,6 +1,7 @@
 """python3 -I tools/test_results.py: one numbers file feeds every place on the page."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -55,6 +56,12 @@ class ResultsTest(unittest.TestCase):
         self.assertIn("40 of 40 planted bugs", self.get("README.md"))
         self.assertIn("40 / 40", self.get("docs/assets/results-wide-dark.svg"))
         self.assertNotIn("67+", self.get("README.md"))
+
+    def test_big_numbers_stay_inside_their_card(self):
+        self.set("own", dict(NEXT, planted=1200, caught=1200, caught_first=1100, fixed=1500))
+        for name, width in (("wide", 211 - 18), ("narrow", 194 - 14)):
+            size = float(re.search(r'font-size="([\d.]+)"[^>]*>1200 / 1200<', self.get("docs/assets/results-%s-light.svg" % name)).group(1))
+            self.assertLess(size * 0.56 * len("1200 / 1200"), width)
 
     def test_a_falling_total_changes_nothing(self):
         before = self.everything()
