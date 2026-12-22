@@ -26,7 +26,8 @@ CALLBACK_RE="$CALLBACK_RE$EXTRA_CB"
 
 assess() { # name path ledger
   local name=$1 p=$2 ledger=$3 stat lines files added tier why
-  stat=$(git diff --numstat "$BASE" -- $p | awk -v re="$EXTRE" '$3 ~ re')
+  # numstat is tab-separated: split on tabs so a path with a space stays one field
+  stat=$(git diff --numstat "$BASE" -- $p | awk -F'\t' -v re="$EXTRE" '$3 ~ re')
   added=$({ git diff --name-only --diff-filter=A "$BASE" -- $p; git ls-files --others --exclude-standard -- $p; } | grep -cE "$EXTRE")
   [ -z "$stat" ] && [ "$added" -eq 0 ] && return 1
   lines=$(echo "$stat" | awk 'NF{a+=($1=="-"?0:$1)+($2=="-"?0:$2)} END{print a+0}')
@@ -52,9 +53,9 @@ assess() { # name path ledger
     printf "  budget: pause and ask at ~%dk tokens (1.25x) · test-run cap %d min (QA_MAX_MINUTES / --max-minutes) · monkey %d min · soak %d min\n", k*1.25, ((t=="Light"?15:(t=="Standard"?30:60))>$4?(t=="Light"?15:(t=="Standard"?30:60)):$4), (t=="Light"?5:(t=="Standard"?15:30)), (t=="Light"?0:(t=="Standard"?10:20))
     if(split_note) print "  note: too large for one run; split it into module lines in the settings file and run each module at its own tier"}'
   fi
-  echo "$stat" | awk 'NF{print $3}' | while read -r f; do for r in $RISKS; do case $f in "$r"*) echo "  risk: $f";; esac; done; done | sort -u | head -40
+  echo "$stat" | awk -F'\t' 'NF{print $3}' | while read -r f; do for r in $RISKS; do case $f in "$r"*) echo "  risk: $f";; esac; done; done | sort -u | head -40
   # system-callback code no risk line names: reviewers for concurrency and state must read it too
-  echo "$stat" | awk 'NF{print $3}' | while read -r f; do
+  echo "$stat" | awk -F'\t' 'NF{print $3}' | while read -r f; do
     hit=0; for r in $RISKS; do case $f in "$r"*) hit=1;; esac; done
     [ $hit -eq 0 ] && [ -f "$f" ] && grep -qE "$CALLBACK_RE" "$f" && echo "  callback code outside the risk lines (add a risk line, or confirm it is not risky): $f"
   done | sort -u | head -20
