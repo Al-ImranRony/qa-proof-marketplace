@@ -1,13 +1,13 @@
 {
  "own": {
-  "runs": 3,
-  "apps": 2,
-  "fixed": 67,
-  "major": 27,
-  "planted": 30,
-  "caught_first": 28,
-  "caught": 30,
-  "monkey_min": 90,
+  "runs": 4,
+  "apps": 3,
+  "fixed": 92,
+  "major": 47,
+  "planted": 40,
+  "caught_first": 36,
+  "caught": 40,
+  "monkey_min": 120,
   "crashes": 0,
   "escaped": 11
  },
