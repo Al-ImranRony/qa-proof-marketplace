@@ -57,7 +57,7 @@ capped xcodebuild "${COMMON[@]}" "${SAN[@]}" "${COV[@]}" "${IT[@]}" $EXTRA "${SE
 on meter && printf '%s\t%s\t%s\n' "$T0" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$TAG" >> docs/qa-proof/logs/timings.tsv
 on infra_labels && bash "$(dirname "$0")/infra_label.sh" "$LOG"
 grep -E ": error: |Test Case .* failed|WARNING: ThreadSanitizer|ERROR: AddressSanitizer|crashed|Restarting after|App Hang|Fatal error" "$LOG" | grep -v "returned error" | sed -E "s|$PWD/||" | sort | uniq -c | sort -rn | head -40 | cut -c1-300
-grep -E "Executed [0-9]+ tests" "$LOG" | tail -1
+grep -E "Executed [0-9]+ tests?" "$LOG" | tail -1
 # a crashed test host only logs "Restarting after": print the cause from the crash reports since the run began
 [ -z "$DEV" ] && grep -q "Restarting after" "$LOG" && python3 -I "$(dirname "$0")/crash_brief.py" --since "$T0" --sim "$SIM" ${QA_CRASH_DIR:+--dir "$QA_CRASH_DIR"}
 [ ${#COV[@]} -gt 0 ] && xcrun xccov view --report "$OUT/result.xcresult" 2>/dev/null | grep -E '\.(swift|m|mm) ' | awk '{print $NF, $1}' | sort -n > "$OUT/coverage.txt" && echo "coverage rows: $(wc -l < "$OUT/coverage.txt") → $OUT/coverage.txt"

@@ -56,6 +56,7 @@ Each stage: what it does, its inputs, how, what it writes, when it is done, its 
 ## S5 Device run (≈100k, needs the ADAPTER device)
 - **Do:** run ADAPTER device tests on the real device, under the BRIEF's conditions: privacy/leak checks, peak memory per mode, a soak for the tier's minutes, interruptions (lock, call, background, low power, storage full). Light: smoke (one shot per mode + peak memory).
 - **Crash with no log:** pull the device's system crash logs into `docs/qa-proof/logs/` (local only: they can hold personal data) (`devicectl device copy from --domain-type systemCrashLogs` on iOS) before guessing; memory kills often leave only a jetsam report.
+- **Before a long run:** check that the device is unlocked (xcodebuild waits silently at "Unlock to continue") and that no other session's xcodebuild targets it (`pgrep -fl "xcodebuild.*<udid>"`), then start at once: waiting lets the device lock again, and another runner's launch cuts the take.
 - **New device tests:** a failure on their first run on a phone is rerun twice before it is a bug (cold start, permissions, device warm-up); passing on rerun = an `F-` row, a repeat = a bug row.
 - **Done:** 0 leaks, peaks under the ADAPTER memory limit, soak with no crash/hang.
 
@@ -71,6 +72,8 @@ Each stage: what it does, its inputs, how, what it writes, when it is done, its 
 - **Guard:** never change shared references (goldens, snapshots) without the user's OK; pin the old path in a test when a new path takes over.
 - **Smallest fix:** change only what the root cause needs. No refactor, rename, clean-up, dependency change or new default in a fix commit. Anything a user, a saved file, the server or analytics would notice beyond the bug itself is a behaviour change: make it a `decision` row and get the user's OK before writing it.
 - **Prove the fix:** the new test fails without the fix and passes with it, and both results are in the bug row. Then run the suites of every caller of a changed symbol (grep the callers) and, after the group, the module suite. Compare the failing tests with S1's list: a test that passed at S1 and fails now means the fix is wrong. Undo it or correct it; never edit that test to make it pass unless the user agrees the old expectation was wrong.
+- **Races:** the test drives the app's own code on both sides (test-bundle code may not be instrumented), holds the slow step with a stand-in that sleeps (a lock or signal between the read and the write hides the race) and runs under Thread Sanitizer with `TEST_RUNNER_TSAN_OPTIONS=halt_on_error=1`. A race seen once that will not repeat is still fixed; its test is labelled a regression check, not proof.
+- **Timing changes:** after a fix that adds or moves a lock, thread hop or queue, run the full suite three times: new timing exposes other races, and one clean run proves nothing. A test-host restart with no failed test is a crash: `ios_test.sh` prints its cause from the crash report.
 - **Second look:** before S8, one fresh sonnet reviewer gets only the fix diff (frozen commit → now) and one question: what behaves differently for a user, caller or saved data, apart from the listed bugs? The session model checks each answer; a real one is a bug row or a `decision` row.
 - **Done:** every bug is fixed, closed-not-a-bug, or deferred with the user's OK.
 

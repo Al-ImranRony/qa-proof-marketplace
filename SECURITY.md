@@ -49,7 +49,7 @@ supply-chain risk. To keep control:
   that never changes until you replace it:
 
   ```bash
-  git clone --branch v2.0.2 --depth 1 https://github.com/Al-ImranRony/qa-proof-marketplace.git
+  git clone --branch v2.0.3 --depth 1 https://github.com/Al-ImranRony/qa-proof-marketplace.git
   ```
 
   ```bash
