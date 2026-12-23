@@ -1,9 +1,9 @@
 {
  "own": {
-  "runs": 7,
-  "apps": 6,
-  "fixed": 164,
-  "major": 80,
+  "runs": 8,
+  "apps": 7,
+  "fixed": 194,
+  "major": 104,
   "planted": 48,
   "caught_first": 40,
   "caught": 47,

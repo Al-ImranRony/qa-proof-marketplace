@@ -35,7 +35,7 @@ def page(own, shared):
            "minutes of random tapping. About 42 minutes of human sign-off per app, 20 checks." % (
                n["fixed"], n["major"], n["caught"], n["planted"],
                ", after " + build.misses(n) if n["caught"] > n["caught_first"] else "", n["monkey_min"]))
-    out = ["Measured on %s shipping iOS apps%s a photo app (its camera, then a whole release) and a camera teleprompter app. On two of them, the fixes are in a test copy, not yet in the app." % (
+    out = ["Measured on %s shipping iOS apps%s a photo app (its camera, then a whole release) and a camera teleprompter app. On three of them, the fixes are in a test copy, not yet in the app." % (
         build.count(n["apps"]), ":" if n["apps"] == 2 else ", among them", ), "", "<picture>"]
     for media, name in (("(max-width: 600px) and (prefers-color-scheme: dark)", "narrow-dark"), ("(max-width: 600px)", "narrow-light"),
                         ("(prefers-color-scheme: dark)", "wide-dark")):
