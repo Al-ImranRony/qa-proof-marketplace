@@ -46,6 +46,7 @@ class ResultsTest(unittest.TestCase):
 
     def test_todays_numbers_draw_todays_pictures(self):
         base = subprocess.run(["git", "show", "e266fbf:docs/assets/results-wide-light.svg"], cwd=ROOT, capture_output=True, text=True).stdout
+        base = base.replace("major, none left open", "of them major")
         self.assertEqual(self.get("docs/assets/results-wide-light.svg"), base)
 
     def test_one_change_reaches_every_place(self):

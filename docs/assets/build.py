@@ -29,7 +29,7 @@ def misses(own):
 def tiles(own):
     """The four result cards. The sign-off card is written by hand: no ledger records it in a form a script can read."""
     return [
-        ("%d+" % own["fixed"], "issues found and fixed", "%d+ major, none left open" % own["major"]),
+        ("%d+" % own["fixed"], "issues found and fixed", "%d+ of them major" % own["major"]),
         ("%d / %d" % (own["caught"], own["planted"]), "planted bugs caught", misses(own)),
         ("0", "crashes", "in %d min of random tapping" % own["monkey_min"]),
         ("~42 min", "of human sign-off", "per app, 20 checks"),
