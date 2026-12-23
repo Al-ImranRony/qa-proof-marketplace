@@ -65,13 +65,13 @@ Without the plugin system: clone the repo and run `./install.sh`. It links the s
 ## Results
 
 <!-- results:start page -->
-Measured on seven shipping iOS apps, among them a photo app (its camera, then a whole release) and a camera teleprompter app. On three of them, the fixes are in a test copy, not yet in the app.
+Measured on eight shipping iOS apps, among them a photo app (its camera, then a whole release) and a camera teleprompter app. On four of them, the fixes are in a test copy, not yet in the app.
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/results-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="docs/assets/results-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-wide-dark.svg">
-  <img alt="194+ issues found and fixed, 104+ of them major. 47 of 48 planted bugs caught, after 7 early misses became tests. 0 crashes in 168 minutes of random tapping. About 42 minutes of human sign-off per app, 20 checks." src="docs/assets/results-wide-light.svg" width="880">
+  <img alt="214+ issues found and fixed, 111+ of them major. 47 of 48 planted bugs caught, after 7 early misses became tests. 0 crashes in 168 minutes of random tapping. About 42 minutes of human sign-off per app, 20 checks." src="docs/assets/results-wide-light.svg" width="880">
 </picture>
 <!-- results:end -->
 
