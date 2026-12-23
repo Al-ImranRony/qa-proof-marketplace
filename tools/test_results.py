@@ -45,7 +45,7 @@ class ResultsTest(unittest.TestCase):
         return {p: self.get(p) for p in ["README.md", "docs/results.json"] + ["docs/assets/" + n for n in sorted(os.listdir(os.path.join(self.d, "docs/assets"))) if n.endswith(".svg")]}
 
     def test_todays_numbers_draw_todays_pictures(self):
-        base = subprocess.run(["git", "show", "e266fbf:docs/assets/results-wide-light.svg"], cwd=ROOT, capture_output=True, text=True).stdout
+        base = subprocess.run(["git", "show", "42a64bc:docs/assets/results-wide-light.svg"], cwd=ROOT, capture_output=True, text=True).stdout
         base = base.replace("major, none left open", "of them major")
         self.assertEqual(self.get("docs/assets/results-wide-light.svg"), base)
 
