@@ -71,7 +71,7 @@ Measured on five shipping iOS apps, among them a photo app (its camera, then a w
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/results-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="docs/assets/results-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-wide-dark.svg">
-  <img alt="129+ issues found and fixed, 79+ of them major. 47 of 48 planted bugs caught, after 7 early misses became tests. 0 crashes in 168 minutes of random tapping. About 42 minutes of human sign-off per app, 20 checks." src="docs/assets/results-wide-light.svg" width="880">
+  <img alt="139+ issues found and fixed, 80+ of them major. 47 of 48 planted bugs caught, after 7 early misses became tests. 0 crashes in 168 minutes of random tapping. About 42 minutes of human sign-off per app, 20 checks." src="docs/assets/results-wide-light.svg" width="880">
 </picture>
 <!-- results:end -->
 
