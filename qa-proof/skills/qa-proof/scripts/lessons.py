@@ -1,9 +1,12 @@
 """Lessons a run leaves for the next one:  lessons.py pick|close|add|inbox|reviewed ...  (no model calls, no network)
 
   pick [--packs a,b] [--max 12]  shared lessons from this Mac's other apps that fit this app's packs (default: the
-      settings file's `packs` line), proven first: "SL-3 · S3 · camera · <rule>". Prints nothing when there are none.
-  close [--ledger <LEDGER.md> --used SL-3=B-12 ...] [--stage <S0-S8|brief|lens:x> --pack <p> --rule <text> ...]
-      Once per run, at Finish: which loaded lessons led to a bug row, and up to 5 new general rules for other apps.
+      settings file's `packs` line; without one, what ios_discover.sh detects), proven first:
+      "SL-3 · S3 · camera · <rule>", then who needs them. Prints nothing when there are none.
+  close [--ledger <LEDGER.md> --used SL-3=B-12 ...] [--checked SL-4=<where> ...] [--skipped SL-5=<why> ...]
+        [--stage <S0-S8|brief|lens:x> --pack <p> --rule <text> ...]
+      At Finish: which loaded lessons led to a bug row, which were tried and found nothing, which did not apply, and up
+      to 5 new general rules for other apps. Names each loaded lesson without an answer; call it again with those.
       Refuses (exit 2, nothing written) a rule with this project's names, paths, code or ids, or one that skips a check.
   add <settings file> --stage <S0-S8|intake> --rule <text> [--rule ...] [--skill --project <name>]
       Up to 5 rules into the settings file's "## Lessons (read before S2)" section (created before "## Answers"),
@@ -20,6 +23,8 @@ import fcntl
 import hashlib
 import os
 import re
+import shlex
+import signal
 import subprocess
 import sys
 import tempfile
@@ -278,6 +283,28 @@ def _picked_path(key):
     return os.path.join(home(), "picked", key)
 
 
+def detected_packs(root, script=None, limit=90):
+    """The packs ios_discover.sh sees in the code: a project's first run picks before its settings file is written."""
+    script = script or os.path.join(os.path.dirname(os.path.abspath(__file__)), "ios_discover.sh")
+    try:
+        p = subprocess.Popen(["bash", script], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+                             errors="replace", start_new_session=True)
+    except OSError:
+        return []
+    try:
+        out = p.communicate(timeout=limit)[0]
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL)   # its own group: xcodebuild and find go with it
+        p.communicate()
+        return []
+    m = re.search(r"^capability_packs: (.*)$", out, re.M)
+    return m.group(1).split() if m else []
+
+
+def _line(l):
+    return SEP.join((l["id"], l["stage"], l["pack"], l["rule"]))
+
+
 def pick(root, packs, most):
     key, packs = project_key(root), set(packs) | {"core"}
     fits = [l for l in _load_store() if l["state"] != "retired" and l["pack"] in packs and key not in l["origin"].split(",")]
@@ -286,7 +313,9 @@ def pick(root, packs, most):
     if fits:
         os.makedirs(os.path.dirname(_picked_path(key)), exist_ok=True)
         _write(_picked_path(key), "\n".join(l["id"] for l in fits) + "\n")
-    return [SEP.join((l["id"], l["stage"], l["pack"], l["rule"])) for l in fits]
+    elif os.path.exists(_picked_path(key)):
+        os.remove(_picked_path(key))   # an abandoned run's list is not this run's
+    return [_line(l) for l in fits]
 
 
 def bug_ids(ledger):
@@ -297,8 +326,9 @@ def bug_ids(ledger):
     return {c for c in cells if re.search(r"\d", c)}
 
 
-def close(root, ledger, used, new, date):
-    """Record one run: used = ["SL-3=B-12"], new = [(stage, pack, rule)]. Raises ValueError before writing anything."""
+def close(root, ledger, used, new, date, checked=(), skipped=()):
+    """Record one run: used = ["SL-3=B-12"], checked/skipped = ["SL-4=<where or why>"], new = [(stage, pack, rule)].
+    Returns (added, helped, loaded lessons without an answer). Raises ValueError before writing anything."""
     key, packs, bugs = project_key(root), known_packs(), bug_ids(ledger) if used else set()
     if len(new) > PER_RUN:
         raise ValueError("at most %d new lessons per run" % PER_RUN)
@@ -323,17 +353,29 @@ def close(root, ledger, used, new, date):
             if lid not in by_id or bug not in bugs:
                 raise ValueError("%s: need <lesson id>=<id in the ledger's Bugs table>" % u)
             helped.add(lid)
+        tried, answered = set(), set(helped)
+        for flag, answers in (("--checked", checked), ("--skipped", skipped)):
+            for a in answers:
+                lid, _, text = a.partition("=")
+                if lid not in by_id:
+                    raise ValueError("%s %s: no lesson %s, leave it out" % (flag, a, lid))
+                if not text.strip():
+                    raise ValueError("%s %s: need <lesson id>=<%s>" % (flag, a, "where it was tried" if flag == "--checked" else "why not"))
+                answered.add(lid)
+                if flag == "--checked":
+                    tried.add(lid)
         p = _picked_path(key)
         loaded = []
         if os.path.exists(p):
             with open(p, encoding="utf-8") as f:
                 loaded = f.read().split()
-        for lid in set(loaded) - helped:
-            if lid in by_id:
-                l = by_id[lid]
-                l["idle"] = str(int(l["idle"]) + 1)
-                if int(l["idle"]) >= IDLE_MAX:
-                    l["state"] = "retired"
+        # Only a lesson that was TRIED ages. One the run passed over said nothing about its worth, and five such runs
+        # used to retire it.
+        for lid in (set(loaded) & tried) - helped:
+            l = by_id[lid]
+            l["idle"] = str(int(l["idle"]) + 1)
+            if int(l["idle"]) >= IDLE_MAX:
+                l["state"] = "retired"
         for lid in helped:
             l = by_id[lid]
             l["idle"] = "0"
@@ -352,9 +394,12 @@ def close(root, ledger, used, new, date):
             rows.append(dict(zip(COLS, ["SL-%d" % n, stage, pack, rule, key, date, "", "0", "trial"])))
             added += 1
         _write(_store_path(), "\n".join("\t".join(r) for r in [COLS] + [[l[c] for c in COLS] for l in rows]) + "\n")
-        if os.path.exists(p):
+        left = [lid for lid in loaded if lid in by_id and lid not in answered]
+        if left:
+            _write(p, "\n".join(left) + "\n")
+        elif os.path.exists(p):
             os.remove(p)
-    return added, len(helped)
+    return added, len(helped), [_line(by_id[lid]) for lid in left]
 
 
 def main(argv=None):
@@ -371,7 +416,7 @@ def main(argv=None):
     k.add_argument("--max", type=int, default=12)
     c = sub.add_parser("close")
     c.add_argument("--ledger")
-    for name in ("--used", "--stage", "--pack", "--rule"):
+    for name in ("--used", "--checked", "--skipped", "--stage", "--pack", "--rule"):
         c.add_argument(name, action="append", default=[])
     sub.add_parser("inbox")
     r = sub.add_parser("reviewed")
@@ -383,15 +428,32 @@ def main(argv=None):
     if o.cmd == "pick":
         root = project_root()
         packs = o.packs if o.packs is not None else " ".join(v for name, v in config(root) if name == "packs")
-        for line in pick(root, packs.replace(",", " ").split(), o.max):
+        packs = packs.replace(",", " ").split()
+        detected = not packs and o.packs is None
+        if detected and _load_store():
+            packs = detected_packs(root)
+        lines = pick(root, packs, o.max)
+        for line in lines:
             print(line)
+        if lines:
+            print("Use: an S6 lesson goes into every reviewer's brief, a lens lesson into that lens's; the others at their stage. "
+                  "At Finish, close wants an answer for each: --used SL-n=<bug id>, --checked SL-n=<where>, or --skipped SL-n=<why>.")
+            if detected:
+                print("No packs line in the settings file yet, so detected: %s" % (" ".join(packs) or "none, core lessons only"))
     elif o.cmd == "close":
         if not len(o.stage) == len(o.pack) == len(o.rule):
             p.error("each new lesson needs --stage, --pack and --rule")
         if o.used and not (o.ledger and os.path.exists(o.ledger)):
             p.error("--used needs --ledger <this run's ledger>")
         try:
-            print("shared lessons: added %d, helped %d" % close(project_root(os.path.dirname(os.path.abspath(o.ledger)) if o.ledger else None), o.ledger, o.used, list(zip(o.stage, o.pack, o.rule)), today))
+            root = project_root(os.path.dirname(os.path.abspath(o.ledger)) if o.ledger else None)
+            added, helped, left = close(root, o.ledger, o.used, list(zip(o.stage, o.pack, o.rule)), today, o.checked, o.skipped)
+            print("shared lessons: added %d, helped %d" % (added, helped))
+            if left:
+                print("Recorded. No answer yet for %d loaded lesson(s): try each now if its stage can still run, then call close again "
+                      "with only the answers: close%s --used SL-n=<bug id>, --checked SL-n=<where> or --skipped SL-n=<why>:"
+                      % (len(left), " --ledger " + shlex.quote(o.ledger) if o.ledger else ""))
+                print("\n".join(left))
         except ValueError as e:
             print(e, file=sys.stderr)
             return 2
